@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareNote – Trợ lý nhắc lịch sức khỏe &amp; thói quen cá nhân</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN (Flat vector icons) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography & Layout co giãn linh hoạt theo kích thước cửa sổ */
+    .fluid-title {
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      line-height: 1.3;
+    }
+    .fluid-container {
+      width: 100%;
+      max-width: 1320px;
+      margin-inline: auto;
+      padding-inline: clamp(0.75rem, 2.5vw, 1.5rem);
+    }
+
+    /* Lưới thống kê tự động thích ứng từ 320px đến màn hình rộng */
+    .adaptive-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
+      gap: 0.5rem;
+    }
+
+    /* Lưới cảnh báo tự động co giãn */
+    .adaptive-alerts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 0.75rem;
+    }
+
+    /* Tùy chỉnh thanh trượt phẳng */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #0D9488;
+      height: 18px;
+      width: 18px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      background-color: #0D9488;
+      height: 18px;
+      width: 18px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Tối ưu vùng cuộn bộ lọc ngang mượt mà trên cửa sổ hẹp */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast thông báo gọn nhẹ thay thế alert() -->
+  <div id="toastContainer" class="fixed bottom-16 lg:bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MÀN HÌNH 1: THIẾT LẬP HỒ SƠ LẦN ĐẦU (ONBOARDING / FIRST-TIME SETUP)    -->
+  <!-- ======================================================================= -->
+  <div id="onboardingView" class="hidden min-h-screen flex-1 flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 space-y-6">
+      <!-- Logo & Tiêu đề -->
+      <div class="space-y-2">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="heart-pulse" class="w-6 h-6 stroke-[2.2]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-bold tracking-tight text-slate-900">CareNote</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Thiết lập lần đầu</span>
+            </div>
+            <p class="text-xs text-slate-500">Trợ lý nhắc lịch sức khỏe &amp; thói quen cá nhân</p>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
+          Chào mừng bạn đến với <strong>CareNote</strong>. Hãy thiết lập nhanh thông tin cá nhân để hệ thống khởi tạo 3 thói quen nền tảng và điều chỉnh gợi ý phù hợp với độ tuổi của bạn.
+        </p>
+      </div>
+
+      <!-- Form thiết lập hồ sơ -->
+      <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)" class="space-y-4">
+        <!-- Họ và tên -->
+        <div>
+          <label for="onboardName" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Họ và tên của bạn <span class="text-red-600">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </span>
+            <input
+              id="onboardName"
+              type="text"
+              required
+              maxlength="60"
+              placeholder="Ví dụ: Nguyễn Minh Anh"
+              class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+            />
+          </div>
+        </div>
+
+        <!-- Vai trò -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-700">
+            Vai trò hiện tại <span class="text-red-600">*</span>
+          </label>
+          <div id="roleOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-role="Học sinh" onclick="selectOnboardingRole('Học sinh')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+              <span>Học sinh</span>
+            </button>
+            <button type="button" data-role="Phụ huynh" onclick="selectOnboardingRole('Phụ huynh')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span>Phụ huynh</span>
+            </button>
+            <button type="button" data-role="Người đi làm" onclick="selectOnboardingRole('Người đi làm')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+              <span>Người đi làm</span>
+            </button>
+            <button type="button" data-role="Người lớn tuổi / Thành viên gia đình" onclick="selectOnboardingRole('Người lớn tuổi / Thành viên gia đình')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <i data-lucide="heart-handshake" class="w-4 h-4 shrink-0"></i>
+              <span>Người lớn tuổi / Gia đình</span>
+            </button>
+            <button type="button" data-role="Khác" onclick="selectOnboardingRole('Khác')" class="role-option-btn sm:col-span-2 flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
+              <i data-lucide="pen-line" class="w-4 h-4 shrink-0"></i>
+              <span>Khác (tự nhập vai trò)</span>
+            </button>
+          </div>
+
+          <!-- Ô nhập tùy chỉnh khi chọn "Khác" -->
+          <div id="customRoleWrapper" class="hidden pt-1">
+            <input
+              id="onboardCustomRole"
+              type="text"
+              maxlength="50"
+              placeholder="Nhập vai trò của bạn (ví dụ: Sinh viên, Giáo viên...)"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600 focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <!-- Năm sinh & Hiển thị tuổi ước tính -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="onboardBirthYear" class="text-xs font-semibold text-slate-700">
+              Năm sinh <span class="text-red-600">*</span>
+            </label>
+            <span id="estimatedAgeBadge" class="text-xs font-medium text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-100">
+              Ước tính: 16 tuổi
+            </span>
+          </div>
+          <select
+            id="onboardBirthYear"
+            onchange="updateEstimatedAgePreview()"
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+          >
+            <!-- Render options từ 1940 đến 2020 bằng JS -->
+          </select>
+          <p id="ageAdvicePreview" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+            Gợi ý theo độ tuổi: Khuyến nghị ngủ 8–10 giờ/ngày, nghỉ mắt định kỳ khi học tập và uống đủ 1,5L nước.
+          </p>
+        </div>
+
+        <!-- Cam kết khởi tạo sạch -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-start gap-2.5 text-xs text-slate-600">
+          <i data-lucide="shield-check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+          <span>
+            Dữ liệu được lưu cục bộ trên trình duyệt của bạn, bắt đầu từ 0 ngày lịch sử thực tế kèm 3 lịch nhắc chăm sóc sức khỏe cơ bản.
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+        >
+          <span>Bắt đầu sử dụng CareNote</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MÀN HÌNH 2: GIAO DIỆN ỨNG DỤNG CHÍNH (MAIN WORKSPACE)                   -->
+  <!-- ======================================================================= -->
+  <div id="mainAppView" class="hidden flex-1 flex flex-col pb-16 lg:pb-0">
+
+    <!-- Header thích ứng mọi kích thước cửa sổ -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="fluid-container py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand Logo phẳng -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="heart-pulse" class="w-5 h-5 stroke-[2.2]"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base sm:text-lg font-bold tracking-tight text-slate-900">CareNote</span>
+              <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Cá nhân</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Trợ lý sức khỏe &amp; thói quen</p>
+          </div>
+        </div>
+
+        <!-- Thông tin hồ sơ người dùng & Các nút hành động co giãn thông minh -->
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <!-- Thẻ thông tin người dùng hiện tại -->
+          <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 max-w-full">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
+            <div class="text-xs truncate">
+              <span id="headerUserName" class="font-semibold text-slate-900">--</span>
+              <span class="text-slate-400 mx-1">•</span>
+              <span id="headerUserMeta" class="text-slate-600">--</span>
+            </div>
+          </div>
+
+          <!-- Nút chỉnh sửa hồ sơ -->
+          <button
+            onclick="openEditProfileModal()"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors shrink-0"
+            title="Chỉnh sửa thông tin hồ sơ"
+          >
+            <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span class="hidden md:inline">Chỉnh sửa hồ sơ</span>
+          </button>
+
+          <!-- Nút đặt lại toàn bộ dữ liệu (quay về màn hình thiết lập lần đầu) -->
+          <button
+            onclick="openResetAllModal()"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-white text-red-700 border border-slate-200 hover:bg-red-50 hover:border-red-200 transition-colors shrink-0"
+            title="Xóa toàn bộ dữ liệu và quay lại màn hình thiết lập lần đầu"
+          >
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Đặt lại toàn bộ dữ liệu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layout chính: Sidebar điều hướng trên màn hình rộng (lg+) + Nội dung co giãn -->
+    <div class="flex-1 fluid-container py-5 sm:py-6 flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- Sidebar điều hướng cho Desktop / Cửa sổ rộng (>= 1024px) -->
+      <aside class="hidden lg:flex flex-col w-56 shrink-0 sticky top-20 space-y-2 bg-white rounded-2xl border border-slate-200 p-3">
+        <div class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Điều hướng nhanh
+        </div>
+        <button onclick="scrollToSection('sectionAlerts')" data-nav="sectionAlerts" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="activity" class="w-4 h-4 text-brand-600 shrink-0"></i>
+          <span>Cảnh báo &amp; Xu hướng</span>
+        </button>
+        <button onclick="scrollToSection('sectionReminders')" data-nav="sectionReminders" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-brand-600 shrink-0"></i>
+          <span>Lịch nhắc hôm nay</span>
+        </button>
+        <button onclick="scrollToSection('sectionJournal')" data-nav="sectionJournal" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="notebook-pen" class="w-4 h-4 text-brand-600 shrink-0"></i>
+          <span>Nhật ký hôm nay</span>
+        </button>
+        <button onclick="scrollToSection('sectionChart')" data-nav="sectionChart" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600 shrink-0"></i>
+          <span>Biểu đồ 7 ngày</span>
+        </button>
+
+        <div class="pt-2 mt-2 border-t border-slate-100 px-2.5 py-1.5">
+          <p class="text-[11px] text-slate-400 leading-relaxed" id="sidebarAgeTip">
+            Mục tiêu ngủ khuyến nghị được cá nhân hóa theo năm sinh của bạn.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Khu vực nội dung chính (min-w-0 ngăn tràn ngang tuyệt đối) -->
+      <main class="flex-1 min-w-0 w-full space-y-5 sm:space-y-6">
+
+        <!-- Lời chào & Ngày hiện tại -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="min-w-0">
+            <p id="greetingText" class="text-xs sm:text-sm font-medium text-brand-700 truncate">Xin chào</p>
+            <h1 class="fluid-title font-bold text-slate-900 tracking-tight">Bảng theo dõi sức khỏe &amp; thói quen hôm nay</h1>
+          </div>
+          <div class="inline-flex items-center gap-2 text-xs text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200 self-start shrink-0">
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+            <span id="currentDateLabel">--</span>
+          </div>
+        </div>
+
+        <!-- PHẦN 1: CẢNH BÁO & PHÂN TÍCH XU HƯỚNG THỰC TẾ -->
+        <section id="sectionAlerts" aria-labelledby="trend-alert-heading" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 scroll-mt-20">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 id="trend-alert-heading" class="text-sm font-semibold text-slate-900">Cảnh báo &amp; Phân tích xu hướng</h2>
+                <p class="text-xs text-slate-500">Tổng hợp từ dữ liệu thực tế bạn đã ghi nhận</p>
+              </div>
+            </div>
+            <span id="overallStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-center shrink-0">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>Chờ ghi nhận hôm nay</span>
+            </span>
+          </div>
+
+          <!-- Danh sách thẻ cảnh báo động -->
+          <div id="alertsList" class="mt-4 adaptive-alerts-grid">
+            <!-- Render bằng JS -->
+          </div>
+        </section>
+
+        <!-- PHẦN 2: LƯỚI 2 CỘT CO GIÃN (LỊCH NHẮC + NHẬT KÝ & BIỂU ĐỒ) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+          <!-- CỘT LỊCH NHẮC HÔM NAY (7/12 trên màn hình rất rộng, full trên màn hình hẹp/vừa) -->
+          <section id="sectionReminders" class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 min-w-0 scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="bell-ring" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                  <span>Lịch nhắc hôm nay</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Thao tác 1 chạm để ghi nhận tuân thủ thói quen</p>
+              </div>
+              <button
+                id="toggleAddFormBtn"
+                onclick="toggleAddReminderForm()"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors shrink-0"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Thêm lịch nhắc</span>
+              </button>
+            </div>
+
+            <!-- Form thêm / sửa lịch nhắc -->
+            <form id="reminderForm" onsubmit="handleSaveReminder(event)" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-4 space-y-3">
+              <input type="hidden" id="editingReminderId" value="" />
+              <div class="flex items-center justify-between">
+                <span id="reminderFormTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tạo lịch nhắc mới</span>
+                <button type="button" onclick="toggleAddReminderForm(false)" class="text-slate-400 hover:text-slate-600 p-1">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label for="remTitle" class="block text-xs font-medium text-slate-700 mb-1">Tên lịch nhắc <span class="text-red-600">*</span></label>
+                  <input
+                    id="remTitle"
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Uống Vitamin D3 sau ăn sáng"
+                    class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+                  />
+                </div>
+
+                <div>
+                  <label for="remCategory" class="block text-xs font-medium text-slate-700 mb-1">Phân loại</label>
+                  <select
+                    id="remCategory"
+                    class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+                  >
+                    <option value="habit">Thói quen sinh hoạt</option>
+                    <option value="sleep">Giấc ngủ</option>
+                    <option value="medicine">Thuốc &amp; Bổ sung</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="remTime" class="block text-xs font-medium text-slate-700 mb-1">Giờ nhắc</label>
+                    <input
+                      id="remTime"
+                      type="time"
+                      value="08:00"
+                      required
+                      class="w-full px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+                    />
+                  </div>
+                  <div>
+                    <label for="remFreq" class="block text-xs font-medium text-slate-700 mb-1">Tần suất</label>
+                    <select
+                      id="remFreq"
+                      class="w-full px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+                    >
+                      <option value="Hằng ngày">Hằng ngày</option>
+                      <option value="Ngày học / làm việc">Ngày học / làm việc</option>
+                      <option value="Cuối tuần">Cuối tuần</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label for="remNote" class="block text-xs font-medium text-slate-700 mb-1">Ghi chú hướng dẫn (tùy chọn)</label>
+                  <input
+                    id="remNote"
+                    type="text"
+                    placeholder="Ví dụ: Thực hiện đều đặn mỗi ngày"
+                    class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="toggleAddReminderForm(false)" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100">
+                  Hủy
+                </button>
+                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-brand-600 text-white hover:bg-brand-700">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Lưu lịch nhắc</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Thanh tiến độ hoàn thành trong ngày -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+              <div class="flex items-center justify-between text-xs mb-2 gap-2">
+                <span class="font-medium text-slate-700">Tiến độ hoàn thành hôm nay</span>
+                <span id="todayProgressText" class="font-semibold text-brand-700 shrink-0">0/3 việc (0%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="todayProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Bộ lọc nhanh co giãn không tràn -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Lọc lịch nhắc">
+              <button onclick="setFilter('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
+                Tất cả
+              </button>
+              <button onclick="setFilter('habit')" data-filter="habit" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
+                Thói quen sinh hoạt
+              </button>
+              <button onclick="setFilter('sleep')" data-filter="sleep" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
+                Giấc ngủ
+              </button>
+              <button onclick="setFilter('medicine')" data-filter="medicine" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
+                Thuốc &amp; Bổ sung
+              </button>
+            </div>
+
+            <!-- Danh sách thẻ nhắc nhở -->
+            <div id="remindersList" class="space-y-2.5">
+              <!-- Render bằng JS -->
+            </div>
+          </section>
+
+          <!-- CỘT NHẬT KÝ & BIỂU ĐỒ (5/12 trên màn hình rất rộng) -->
+          <div class="xl:col-span-5 space-y-5 sm:space-y-6 min-w-0">
+
+            <!-- Card Nhật ký nhanh hôm nay -->
+            <section id="sectionJournal" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 scroll-mt-20">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="notebook-pen" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                    <span>Nhật ký nhanh hôm nay</span>
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Ghi nhận thực tế trong ngày để cập nhật biểu đồ</p>
+                </div>
+                <span id="journalSavedTag" class="hidden inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100 shrink-0">
+                  <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                  <span>Đã lưu hôm nay</span>
+                </span>
+              </div>
+
+              <!-- Số giờ ngủ đêm qua -->
+              <div class="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="sleepHoursRange" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                    <span>Thời lượng ngủ đêm qua</span>
+                  </label>
+                  <span id="sleepHoursDisplay" class="text-xs sm:text-sm font-bold text-brand-700 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 shrink-0">7.0 giờ</span>
+                </div>
+                <input
+                  id="sleepHoursRange"
+                  type="range"
+                  min="4.0"
+                  max="10.0"
+                  step="0.5"
+                  value="7.0"
+                  oninput="updateSleepDisplay(this.value)"
+                  class="w-full"
+                />
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>4.0h</span>
+                  <span id="recommendedSleepHint">Khuyến nghị: 7.0h+</span>
+                  <span>10.0h</span>
+                </div>
+              </div>
+
+              <!-- Mức năng lượng / Tâm trạng hôm nay -->
+              <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-700">Mức năng lượng &amp; thể trạng hôm nay</label>
+                <div id="energySelector" class="grid grid-cols-5 gap-1 sm:gap-1.5">
+                  <!-- Render 5 nút bằng JS -->
+                </div>
+              </div>
+
+              <!-- Ghi chú nhanh -->
+              <div class="space-y-1.5">
+                <label for="journalNoteInput" class="block text-xs font-semibold text-slate-700">Ghi chú trong ngày (tùy chọn)</label>
+                <textarea
+                  id="journalNoteInput"
+                  rows="2"
+                  placeholder="Ghi lại cảm nhận sức khỏe, giấc ngủ hoặc lưu ý hôm nay..."
+                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600 resize-none"
+                ></textarea>
+              </div>
+
+              <button
+                onclick="saveTodayJournal()"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Lưu nhật ký hôm nay</span>
+              </button>
+            </section>
+
+            <!-- Card Biểu đồ xu hướng 7 ngày (trạng thái thực tế, không dữ liệu ảo) -->
+            <section id="sectionChart" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 scroll-mt-20">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                    <span>Biểu đồ theo dõi 7 ngày</span>
+                  </h2>
+                  <p id="recordedDaysSubtext" class="text-xs text-slate-500 mt-0.5">0/7 ngày đã ghi nhận dữ liệu thực tế</p>
+                </div>
+                <span id="recordedCountPill" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                  0 ngày
+                </span>
+              </div>
+
+              <!-- Chỉ số trung bình thực tế -->
+              <div class="adaptive-stats-grid">
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                  <p class="text-[11px] text-slate-500">Giờ ngủ TB</p>
+                  <p id="avgSleepStat" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">--</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                  <p class="text-[11px] text-slate-500">Hoàn thành</p>
+                  <p id="avgAdherenceStat" class="text-sm sm:text-base font-bold text-brand-700 mt-0.5">0%</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                  <p class="text-[11px] text-slate-500">Năng lượng</p>
+                  <p id="avgEnergyStat" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">--</p>
+                </div>
+              </div>
+
+              <!-- Trạng thái trống thực tế khi chưa có ngày nào lưu nhật ký -->
+              <div id="emptyChartPlaceholder" class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center space-y-2">
+                <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center mx-auto">
+                  <i data-lucide="line-chart" class="w-4 h-4"></i>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800">Chưa có dữ liệu nhật ký được ghi nhận</p>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  Hãy hoàn thành lịch nhắc hoặc bấm <strong>"Lưu nhật ký hôm nay"</strong> ở phía trên để bắt đầu vẽ biểu đồ theo dõi thực tế của bạn.
+                </p>
+              </div>
+
+              <!-- Canvas Chart.js (hiển thị ngay khi có ít nhất 1 dữ liệu thực tế) -->
+              <div id="chartCanvasWrapper" class="hidden relative h-52 w-full">
+                <canvas id="sleepTrendChart"></canvas>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-white rounded-2xl border border-slate-200 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="font-medium text-slate-700">
+            CareNote – Dự án Cuộc thi Học sinh với ý tưởng khởi nghiệp 2026 | Trường THPT Chuyên Nguyễn Trãi
+          </div>
+          <div>
+            Lưu ý: Ứng dụng hỗ trợ theo dõi lịch nhắc và thói quen sinh hoạt, không thay thế chẩn đoán hay tư vấn y tế chuyên môn.
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Thanh điều hướng dưới cùng (Bottom Bar) tự động hiện trên màn hình hẹp (< 1024px) -->
+    <nav aria-label="Điều hướng di động" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 py-1.5 px-1">
+      <button onclick="scrollToSection('sectionAlerts')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
+        <i data-lucide="activity" class="w-4 h-4"></i>
+        <span>Xu hướng</span>
+      </button>
+      <button onclick="scrollToSection('sectionReminders')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
+        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+        <span>Lịch nhắc</span>
+      </button>
+      <button onclick="scrollToSection('sectionJournal')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
+        <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+        <span>Nhật ký</span>
+      </button>
+      <button onclick="scrollToSection('sectionChart')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Biểu đồ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: CHỈNH SỬA THÔNG TIN HỒ SƠ                                      -->
+  <!-- ======================================================================= -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="user-cog" class="w-4 h-4 text-brand-600"></i>
+          <span>Chỉnh sửa hồ sơ cá nhân</span>
+        </h3>
+        <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleEditProfileSubmit(event)" class="space-y-3">
+        <div>
+          <label for="editNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên <span class="text-red-600">*</span></label>
+          <input
+            id="editNameInput"
+            type="text"
+            required
+            maxlength="60"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+          />
+        </div>
+
+        <div>
+          <label for="editRoleSelect" class="block text-xs font-semibold text-slate-700 mb-1">Vai trò</label>
+          <select
+            id="editRoleSelect"
+            onchange="toggleEditCustomRole()"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+          >
+            <option value="Học sinh">Học sinh</option>
+            <option value="Phụ huynh">Phụ huynh</option>
+            <option value="Người đi làm">Người đi làm</option>
+            <option value="Người lớn tuổi / Thành viên gia đình">Người lớn tuổi / Thành viên gia đình</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+
+        <div id="editCustomRoleWrapper" class="hidden">
+          <label for="editCustomRoleInput" class="block text-xs font-semibold text-slate-700 mb-1">Nhập vai trò cụ thể</label>
+          <input
+            id="editCustomRoleInput"
+            type="text"
+            maxlength="50"
+            placeholder="Ví dụ: Sinh viên, Giáo viên..."
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+          />
+        </div>
+
+        <div>
+          <label for="editBirthYearSelect" class="block text-xs font-semibold text-slate-700 mb-1">Năm sinh</label>
+          <select
+            id="editBirthYearSelect"
+            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
+          ></select>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditProfileModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50">
+            Hủy
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium text-white bg-brand-600 hover:bg-brand-700">
+            Lưu thay đổi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: XÁC NHẬN ĐẶT LẠI TOÀN BỘ DỮ LIỆU (THAY THẾ confirm())          -->
+  <!-- ======================================================================= -->
+  <div id="resetAllModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-red-50 text-red-700 border border-red-200 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Đặt lại toàn bộ dữ liệu?</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Hành động này sẽ xóa hồ sơ cá nhân, lịch nhắc và toàn bộ nhật ký đã lưu trên trình duyệt, đồng thời đưa ứng dụng về màn hình thiết lập lần đầu.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="closeResetAllModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50">
+          Hủy bỏ
+        </button>
+        <button onclick="confirmResetAllData()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-white bg-red-700 hover:bg-red-800">
+          Xóa &amp; Tạo hồ sơ mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HẰNG SỐ & TRẠNG THÁI ỨNG DỤNG (KHÔNG DỮ LIỆU GIẢ LẬP)
+    // =========================================================================
+    const STORAGE_KEY = 'carenote_real_user_state_v2';
+    const CURRENT_YEAR = new Date().getFullYear();
+
+    let selectedOnboardingRole = 'Học sinh';
+    let currentFilter = 'all';
+    let selectedEnergy = 3;
+    let sleepChartInstance = null;
+
+    const ENERGY_LEVELS = [
+      { value: 1, label: 'Rất mệt', icon: 'battery-warning' },
+      { value: 2, label: 'Hơi mệt', icon: 'battery-low' },
+      { value: 3, label: 'Bình thường', icon: 'battery-medium' },
+      { value: 4, label: 'Khá khỏe', icon: 'battery-full' },
+      { value: 5, label: 'Tỉnh táo', icon: 'zap' },
+    ];
+
+    // Tạo 3 lịch nhắc mặc định chuẩn xác theo yêu cầu khi khởi tạo lần đầu
+    function createDefaultReminders() {
+      return [
+        {
+          id: 'def-eye-202020',
+          title: 'Nghỉ mắt 5 phút theo quy tắc 20-20-20',
+          category: 'habit',
+          time: '15:00',
+          frequency: 'Hằng ngày',
+          note: 'Cứ mỗi 20 phút học/làm việc, nhìn xa khoảng 6m (20 feet) trong 20 giây và nghỉ giải lao 5 phút.',
+          status: 'pending',
+          isWaterTracker: false,
+        },
+        {
+          id: 'def-water-1500ml',
+          title: 'Uống đủ 1,5L nước',
+          category: 'habit',
+          time: '17:00',
+          frequency: 'Hằng ngày',
+          note: 'Mục tiêu 1.500ml nước lọc trong ngày (bấm +250ml mỗi lần uống 1 cốc nước).',
+          status: 'pending',
+          isWaterTracker: true,
+          waterMl: 0,
+          waterGoalMl: 1500,
+        },
+        {
+          id: 'def-sleep-screenoff',
+          title: 'Ngừng dùng màn hình và chuẩn bị đi ngủ',
+          category: 'sleep',
+          time: '22:30',
+          frequency: 'Hằng ngày',
+          note: 'Tạm gác điện thoại/máy tính trước khi ngủ 30 phút để dễ vào giấc ngủ sâu.',
+          status: 'pending',
+          isWaterTracker: false,
+        },
+      ];
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(isoStr) {
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    function formatVietnameseToday() {
+      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const now = new Date();
+      const dayName = days[now.getDay()];
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const y = now.getFullYear();
+      return `${dayName}, ${d}/${m}/${y}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.profile && parsed.profile.name) {
+          return parsed;
+        }
+      } catch (e) {
+        console.error('Lỗi đọc localStorage:', e);
+      }
+      return null;
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Lỗi lưu localStorage:', e);
+      }
+    }
+
+    let appState = loadState();
+
+    // =========================================================================
+    // 2. TÍNH TUỔI & KHUYẾN NGHỊ CÁ NHÂN HÓA THEO NĂM SINH / VAI TRÒ
+    // =========================================================================
+    function getAgeInfo(birthYear, role) {
+      const age = Math.max(1, CURRENT_YEAR - Number(birthYear));
+      let minSleep = 7.0;
+      let rangeLabel = '7–8 giờ/ngày';
+      let advice = 'Duy trì giờ ngủ đều đặn, uống đủ 1,5L nước và nghỉ mắt định kỳ khi làm việc với màn hình.';
+
+      if (age <= 18) {
+        minSleep = 7.5;
+        rangeLabel = '8–10 giờ/ngày';
+        advice = 'Độ tuổi học sinh đang phát triển thể chất & trí nhớ: ưu tiên ngủ đủ giấc và nghỉ mắt theo quy tắc 20-20-20 khi ôn bài.';
+      } else if (age >= 60) {
+        minSleep = 7.0;
+        rangeLabel = '7–8 giờ/ngày';
+        advice = 'Người lớn tuổi nên giữ giờ đi ngủ cố định, uống nước chia đều ban ngày và vận động nhẹ nhàng.';
+      } else if (role === 'Phụ huynh') {
+        minSleep = 7.0;
+        rangeLabel = '7–8 giờ/ngày';
+        advice = 'Cân bằng giữa chăm sóc gia đình và nghỉ ngơi cá nhân, duy trì uống đủ 1,5L nước mỗi ngày.';
+      }
+
+      return { age, minSleep, rangeLabel, advice };
+    }
+
+    function populateYearSelect(selectId, defaultYear = 2010) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      let html = '';
+      for (let y = 2020; y >= 1940; y--) {
+        const selected = y === Number(defaultYear) ? 'selected' : '';
+        html += `<option value="${y}" ${selected}>Năm ${y}</option>`;
+      }
+      select.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 3. MÀN HÌNH THIẾT LẬP LẦN ĐẦU (ONBOARDING)
+    // =========================================================================
+    function initOnboardingScreen() {
+      populateYearSelect('onboardBirthYear', 2010);
+      selectOnboardingRole('Học sinh');
+      updateEstimatedAgePreview();
+    }
+
+    function selectOnboardingRole(role) {
+      selectedOnboardingRole = role;
+      document.querySelectorAll('.role-option-btn').forEach((btn) => {
+        const isSelected = btn.dataset.role === role;
+        btn.className = isSelected
+          ? 'role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold bg-brand-50 border-brand-600 text-brand-800 transition-colors'
+          : 'role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm bg-white border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors';
+      });
+
+      const customWrapper = document.getElementById('customRoleWrapper');
+      const customInput = document.getElementById('onboardCustomRole');
+      if (role === 'Khác') {
+        customWrapper.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customWrapper.classList.add('hidden');
+        customInput.required = false;
+      }
+      updateEstimatedAgePreview();
+    }
+
+    function updateEstimatedAgePreview() {
+      const year = Number(document.getElementById('onboardBirthYear').value || 2010);
+      const info = getAgeInfo(year, selectedOnboardingRole);
+      document.getElementById('estimatedAgeBadge').textContent = `Ước tính: ${info.age} tuổi`;
+      document.getElementById('ageAdvicePreview').textContent =
+        `Gợi ý theo độ tuổi (${info.rangeLabel}): ${info.advice}`;
+    }
+
+    function handleOnboardingSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('onboardName').value.trim();
+      const birthYear = Number(document.getElementById('onboardBirthYear').value);
+      let finalRole = selectedOnboardingRole;
+
+      if (selectedOnboardingRole === 'Khác') {
+        const customVal = document.getElementById('onboardCustomRole').value.trim();
+        finalRole = customVal || 'Thành viên cá nhân';
+      }
+
+      if (!name) return;
+
+      // Khởi tạo trạng thái thực tế hoàn toàn sạch (0 ngày lịch sử ảo)
+      appState = {
+        profile: {
+          name,
+          role: finalRole,
+          birthYear,
+          createdAt: getTodayISO(),
+        },
+        reminders: createDefaultReminders(),
+        // Danh sách các ngày có dữ liệu thực tế người dùng đã lưu
+        dailyLogs: [],
+        todayDate: getTodayISO(),
+      };
+
+      saveState(appState);
+      showAppView();
+      showToast(`Chào mừng ${name}! Đã khởi tạo 3 lịch nhắc mặc định cho hôm nay.`, 'success');
+    }
+
+    // =========================================================================
+    // 4. CHỈNH SỬA HỒ SƠ & ĐẶT LẠI TOÀN BỘ DỮ LIỆU
+    // =========================================================================
+    function openEditProfileModal() {
+      if (!appState || !appState.profile) return;
+      const { name, role, birthYear } = appState.profile;
+      document.getElementById('editNameInput').value = name;
+      populateYearSelect('editBirthYearSelect', birthYear);
+
+      const standardRoles = ['Học sinh', 'Phụ huynh', 'Người đi làm', 'Người lớn tuổi / Thành viên gia đình'];
+      const roleSelect = document.getElementById('editRoleSelect');
+      if (standardRoles.includes(role)) {
+        roleSelect.value = role;
+        document.getElementById('editCustomRoleWrapper').classList.add('hidden');
+      } else {
+        roleSelect.value = 'Khác';
+        document.getElementById('editCustomRoleWrapper').classList.remove('hidden');
+        document.getElementById('editCustomRoleInput').value = role;
+      }
+
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('editProfileModal').classList.add('hidden');
+    }
+
+    function toggleEditCustomRole() {
+      const val = document.getElementById('editRoleSelect').value;
+      const wrapper = document.getElementById('editCustomRoleWrapper');
+      if (val === 'Khác') {
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function handleEditProfileSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('editNameInput').value.trim();
+      const roleSelectVal = document.getElementById('editRoleSelect').value;
+      const birthYear = Number(document.getElementById('editBirthYearSelect').value);
+
+      let finalRole = roleSelectVal;
+      if (roleSelectVal === 'Khác') {
+        finalRole = document.getElementById('editCustomRoleInput').value.trim() || 'Thành viên cá nhân';
+      }
+
+      if (!name) return;
+      appState.profile.name = name;
+      appState.profile.role = finalRole;
+      appState.profile.birthYear = birthYear;
+
+      saveState(appState);
+      closeEditProfileModal();
+      renderMainApp();
+      showToast('Đã cập nhật thông tin hồ sơ cá nhân.', 'success');
+    }
+
+    function openResetAllModal() {
+      document.getElementById('resetAllModal').classList.remove('hidden');
+    }
+
+    function closeResetAllModal() {
+      document.getElementById('resetAllModal').classList.add('hidden');
+    }
+
+    function confirmResetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = null;
+      if (sleepChartInstance) {
+        sleepChartInstance.destroy();
+        sleepChartInstance = null;
+      }
+      closeResetAllModal();
+      document.getElementById('onboardingForm').reset();
+      showOnboardingView();
+      showToast('Đã xóa toàn bộ dữ liệu. Vui lòng thiết lập hồ sơ mới.', 'info');
+    }
+
+    // =========================================================================
+    // 5. QUẢN LÝ LỊCH NHẮC HÔM NAY (3 MẶC ĐỊNH + UỐNG NƯỚC +250ML + CRUD)
+    // =========================================================================
+    function getCategoryMeta(cat) {
+      switch (cat) {
+        case 'medicine':
+          return {
+            label: 'Thuốc & Bổ sung',
+            icon: 'pill',
+            badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+          };
+        case 'sleep':
+          return {
+            label: 'Giấc ngủ',
+            icon: 'moon',
+            badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+          };
+        default:
+          return {
+            label: 'Thói quen sinh hoạt',
+            icon: 'sparkles',
+            badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+          };
+      }
+    }
+
+    function toggleAddReminderForm(forceState, editItem = null) {
+      const form = document.getElementById('reminderForm');
+      const isHidden = form.classList.contains('hidden');
+      const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+
+      if (shouldShow) {
+        form.classList.remove('hidden');
+        if (editItem) {
+          document.getElementById('reminderFormTitle').textContent = 'Chỉnh sửa lịch nhắc';
+          document.getElementById('editingReminderId').value = editItem.id;
+          document.getElementById('remTitle').value = editItem.title;
+          document.getElementById('remCategory').value = editItem.category;
+          document.getElementById('remTime').value = editItem.time;
+          document.getElementById('remFreq').value = editItem.frequency;
+          document.getElementById('remNote').value = editItem.note || '';
+        } else {
+          document.getElementById('reminderFormTitle').textContent = 'Tạo lịch nhắc mới';
+          document.getElementById('editingReminderId').value = '';
+          form.reset();
+          document.getElementById('remTime').value = '08:00';
+        }
+        document.getElementById('remTitle').focus();
+      } else {
+        form.classList.add('hidden');
+        document.getElementById('editingReminderId').value = '';
+        form.reset();
+      }
+    }
+
+    function openEditReminder(id) {
+      const item = appState.reminders.find((r) => r.id === id);
+      if (!item) return;
+      toggleAddReminderForm(true, item);
+    }
+
+    function handleSaveReminder(event) {
+      event.preventDefault();
+      const editingId = document.getElementById('editingReminderId').value;
+      const title = document.getElementById('remTitle').value.trim();
+      const category = document.getElementById('remCategory').value;
+      const time = document.getElementById('remTime').value;
+      const frequency = document.getElementById('remFreq').value;
+      const note = document.getElementById('remNote').value.trim();
+
+      if (!title) return;
+
+      if (editingId) {
+        const target = appState.reminders.find((r) => r.id === editingId);
+        if (target) {
+          target.title = title;
+          target.category = category;
+          target.time = time;
+          target.frequency = frequency;
+          target.note = note;
+        }
+        showToast('Đã cập nhật lịch nhắc.', 'success');
+      } else {
+        appState.reminders.push({
+          id: 'rem-' + Date.now(),
+          title,
+          category,
+          time,
+          frequency,
+          note,
+          status: 'pending',
+          isWaterTracker: false,
+        });
+        showToast('Đã thêm lịch nhắc mới.', 'success');
+      }
+
+      appState.reminders.sort((a, b) => a.time.localeCompare(b.time));
+      syncTodayAdherenceIfLogged();
+      saveState(appState);
+      toggleAddReminderForm(false);
+      renderMainApp();
+    }
+
+    function addWaterIntake(id, amountMl = 250) {
+      const item = appState.reminders.find((r) => r.id === id);
+      if (!item || !item.isWaterTracker) return;
+
+      item.waterMl = Math.min(item.waterGoalMl, (item.waterMl || 0) + amountMl);
+      if (item.waterMl >= item.waterGoalMl) {
+        item.status = 'done';
+        showToast('Tuyệt vời! Bạn đã hoàn thành mục tiêu uống đủ 1,5L nước hôm nay.', 'success');
+      } else {
+        showToast(`Đã ghi nhận +${amountMl}ml nước (${item.waterMl}/${item.waterGoalMl}ml).`, 'info');
+      }
+
+      syncTodayAdherenceIfLogged();
+      saveState(appState);
+      renderMainApp();
+    }
+
+    function setReminderStatus(id, newStatus) {
+      const item = appState.reminders.find((r) => r.id === id);
+      if (!item) return;
+
+      item.status = newStatus;
+      if (item.isWaterTracker) {
+        if (newStatus === 'done') {
+          item.waterMl = item.waterGoalMl;
+        } else if (newStatus === 'pending') {
+          item.waterMl = 0;
+        }
+      }
+
+      syncTodayAdherenceIfLogged();
+      saveState(appState);
+      renderMainApp();
+
+      if (newStatus === 'done') {
+        showToast(`Đã hoàn thành: "${item.title}"`, 'success');
+      } else if (newStatus === 'skipped') {
+        showToast(`Đã đánh dấu bỏ qua: "${item.title}"`, 'info');
+      }
+    }
+
+    function deleteReminder(id) {
+      appState.reminders = appState.reminders.filter((r) => r.id !== id);
+      syncTodayAdherenceIfLogged();
+      saveState(appState);
+      renderMainApp();
+      showToast('Đã xóa lịch nhắc.', 'info');
+    }
+
+    function getCurrentAdherencePct() {
+      const total = appState.reminders.length;
+      if (total === 0) return 0;
+      const done = appState.reminders.filter((r) => r.status === 'done').length;
+      return Math.round((done / total) * 100);
+    }
+
+    function syncTodayAdherenceIfLogged() {
+      const todayIso = getTodayISO();
+      const existing = appState.dailyLogs.find((d) => d.date === todayIso);
+      if (existing) {
+        existing.adherence = getCurrentAdherencePct();
+      }
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      renderReminders();
+    }
+
+    function renderReminders() {
+      const allReminders = appState.reminders;
+      const total = allReminders.length;
+      const doneCount = allReminders.filter((r) => r.status === 'done').length;
+      const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+
+      document.getElementById('todayProgressText').textContent = `${doneCount}/${total} việc (${pct}%)`;
+      document.getElementById('todayProgressBar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.filter-chip').forEach((btn) => {
+        const isActive = btn.dataset.filter === currentFilter;
+        btn.className = isActive
+          ? 'filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap bg-slate-900 text-white border-slate-900 transition-colors'
+          : 'filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors';
+      });
+
+      const filtered =
+        currentFilter === 'all'
+          ? allReminders
+          : allReminders.filter((r) => r.category === currentFilter);
+
+      const listEl = document.getElementById('remindersList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60">
+            <p class="text-sm font-medium text-slate-600">Chưa có lịch nhắc nào trong mục này</p>
+            <p class="text-xs text-slate-400 mt-1">Bấm "+ Thêm lịch nhắc" ở góc trên để tạo mới.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((rem) => {
+          const meta = getCategoryMeta(rem.category);
+          const isDone = rem.status === 'done';
+          const isSkipped = rem.status === 'skipped';
+
+          let wrapperClass = 'bg-white border-slate-200 hover:border-slate-300';
+          if (isDone) wrapperClass = 'bg-slate-50/90 border-slate-200/80';
+          if (isSkipped) wrapperClass = 'bg-amber-50/40 border-amber-200/80';
+
+          // Thanh theo dõi riêng cho mục tiêu uống 1,5L nước
+          let waterBlockHtml = '';
+          if (rem.isWaterTracker) {
+            const currentMl = rem.waterMl || 0;
+            const goalMl = rem.waterGoalMl || 1500;
+            const waterPct = Math.min(100, Math.round((currentMl / goalMl) * 100));
+            waterBlockHtml = `
+              <div class="mt-2 pt-2 border-t border-slate-100 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-medium text-slate-600 flex items-center gap-1">
+                    <i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-600"></i>
+                    <span>Đã uống: <strong>${currentMl}ml</strong> / ${goalMl}ml</span>
+                  </span>
+                  <span class="font-semibold text-sky-700">${waterPct}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: ${waterPct}%"></div>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="rounded-xl border p-3.5 transition-colors ${wrapperClass}">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 shrink-0 tabular-nums">
+                    ${rem.time}
+                  </div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border ${meta.badgeClass}">
+                        <i data-lucide="${meta.icon}" class="w-3 h-3"></i>
+                        <span>${meta.label}</span>
+                      </span>
+                      <span class="text-[11px] text-slate-400">• ${escapeHtml(rem.frequency)}</span>
+                      ${
+                        isSkipped
+                          ? '<span class="text-[11px] font-medium text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">Đã bỏ qua</span>'
+                          : ''
+                      }
+                    </div>
+                    <h3 class="text-sm font-semibold ${
+                      isDone ? 'line-through text-slate-400' : 'text-slate-900'
+                    } break-words">
+                      ${escapeHtml(rem.title)}
+                    </h3>
+                    ${
+                      rem.note
+                        ? `<p class="text-xs text-slate-500 break-words leading-relaxed">${escapeHtml(rem.note)}</p>`
+                        : ''
+                    }
+                    ${waterBlockHtml}
+                  </div>
+                </div>
+
+                <!-- Nhóm nút thao tác 1 chạm -->
+                <div class="flex flex-wrap items-center gap-1.5 self-end sm:self-center shrink-0">
+                  ${
+                    rem.isWaterTracker && rem.status === 'pending'
+                      ? `
+                        <button
+                          onclick="addWaterIntake('${rem.id}', 250)"
+                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition-colors"
+                          title="Cộng thêm 250ml nước"
+                        >
+                          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                          <span>+250ml</span>
+                        </button>
+                      `
+                      : ''
+                  }
+                  ${
+                    rem.status === 'pending'
+                      ? `
+                        <button
+                          onclick="setReminderStatus('${rem.id}', 'done')"
+                          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+                        >
+                          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                          <span>Hoàn thành</span>
+                        </button>
+                        <button
+                          onclick="setReminderStatus('${rem.id}', 'skipped')"
+                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+                        >
+                          <span>Bỏ qua</span>
+                        </button>
+                      `
+                      : `
+                        <button
+                          onclick="setReminderStatus('${rem.id}', 'pending')"
+                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+                        >
+                          <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                          <span>Hoàn tác</span>
+                        </button>
+                      `
+                  }
+                  <button
+                    onclick="openEditReminder('${rem.id}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                    title="Chỉnh sửa lịch nhắc"
+                    aria-label="Chỉnh sửa lịch nhắc"
+                  >
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button
+                    onclick="deleteReminder('${rem.id}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors"
+                    title="Xóa lịch nhắc"
+                    aria-label="Xóa lịch nhắc"
+                  >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. NHẬT KÝ HÔM NAY & BIỂU ĐỒ DỮ LIỆU THỰC TẾ
+    // =========================================================================
+    function updateSleepDisplay(val) {
+      document.getElementById('sleepHoursDisplay').textContent = `${parseFloat(val).toFixed(1)} giờ`;
+    }
+
+    function selectEnergy(val) {
+      selectedEnergy = val;
+      renderEnergySelector();
+    }
+
+    function renderEnergySelector() {
+      const container = document.getElementById('energySelector');
+      container.innerHTML = ENERGY_LEVELS.map((item) => {
+        const isSelected = selectedEnergy === item.value;
+        const styleClass = isSelected
+          ? 'bg-brand-50 border-brand-600 text-brand-800 font-semibold'
+          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
+
+        return `
+          <button
+            type="button"
+            onclick="selectEnergy(${item.value})"
+            class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-center transition-colors min-w-0 ${styleClass}"
+          >
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="text-[10px] sm:text-[11px] leading-tight truncate w-full px-0.5">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderJournalForm() {
+      const todayIso = getTodayISO();
+      const todayLog = appState.dailyLogs.find((d) => d.date === todayIso);
+      const savedTag = document.getElementById('journalSavedTag');
+
+      if (todayLog) {
+        document.getElementById('sleepHoursRange').value = todayLog.sleep;
+        updateSleepDisplay(todayLog.sleep);
+        selectedEnergy = todayLog.energy;
+        document.getElementById('journalNoteInput').value = todayLog.note || '';
+        savedTag.classList.remove('hidden');
+      } else {
+        document.getElementById('sleepHoursRange').value = 7.0;
+        updateSleepDisplay(7.0);
+        selectedEnergy = 3;
+        document.getElementById('journalNoteInput').value = '';
+        savedTag.classList.add('hidden');
+      }
+      renderEnergySelector();
+    }
+
+    function saveTodayJournal() {
+      const sleepHours = parseFloat(document.getElementById('sleepHoursRange').value);
+      const note = document.getElementById('journalNoteInput').value.trim();
+      const todayIso = getTodayISO();
+      const adherence = getCurrentAdherencePct();
+
+      const existingIdx = appState.dailyLogs.findIndex((d) => d.date === todayIso);
+      const entry = {
+        date: todayIso,
+        label: formatShortDate(todayIso),
+        sleep: sleepHours,
+        energy: selectedEnergy,
+        adherence,
+        note,
+      };
+
+      if (existingIdx >= 0) {
+        appState.dailyLogs[existingIdx] = entry;
+      } else {
+        appState.dailyLogs.push(entry);
+        // Giữ tối đa 7 ngày thực tế gần nhất
+        if (appState.dailyLogs.length > 7) {
+          appState.dailyLogs = appState.dailyLogs.slice(-7);
+        }
+      }
+
+      saveState(appState);
+      renderMainApp();
+      showToast('Đã lưu nhật ký hôm nay và cập nhật phân tích xu hướng!', 'success');
+    }
+
+    // =========================================================================
+    // 7. PHÂN TÍCH XU HƯỚNG & CẢNH BÁO TỪ DỮ LIỆU THỰC TẾ
+    // =========================================================================
+    function analyzeRealTrends() {
+      const logs = appState.dailyLogs;
+      const reminders = appState.reminders;
+      const skippedCount = reminders.filter((r) => r.status === 'skipped').length;
+      const ageInfo = getAgeInfo(appState.profile.birthYear, appState.profile.role);
+
+      const alerts = [];
+
+      // Trường hợp 1: Chưa có dữ liệu nhật ký nào và chưa bỏ qua lịch nhắc nào
+      if (logs.length === 0 && skippedCount === 0) {
+        alerts.push({
+          type: 'neutral',
+          icon: 'info',
+          title: 'Chưa đủ dữ liệu lịch sử để đánh giá xu hướng',
+          description: `Hãy đánh dấu hoàn thành các lịch nhắc hôm nay và bấm "Lưu nhật ký hôm nay" để CareNote bắt đầu phân tích giấc ngủ và nề nếp sinh hoạt của bạn.`,
+        });
+        return { alerts, hasWarning: false, isEmpty: true };
+      }
+
+      // Kiểm tra giấc ngủ từ dữ liệu thực tế đã lưu
+      if (logs.length > 0) {
+        const latest = logs[logs.length - 1];
+        let consecutiveLowSleep = 0;
+        for (let i = logs.length - 1; i >= 0; i--) {
+          if (logs[i].sleep < 6.5) {
+            consecutiveLowSleep++;
+          } else {
+            break;
+          }
+        }
+
+        if (consecutiveLowSleep >= 2) {
+          alerts.push({
+            type: 'danger',
+            icon: 'moon-star',
+            title: `Cảnh báo thiếu ngủ ${consecutiveLowSleep} ngày liên tiếp (< 6.5 giờ)`,
+            description: `Dữ liệu thực tế cho thấy bạn ngủ dưới 6.5 giờ trong ${consecutiveLowSleep} ngày liền. Ở độ tuổi ${ageInfo.age} (${appState.profile.role}), khuyến nghị ngủ ${ageInfo.rangeLabel}.`,
+          });
+        } else if (latest.sleep < 6.5) {
+          alerts.push({
+            type: 'warning',
+            icon: 'moon',
+            title: `Thời lượng ngủ gần nhất thấp (${latest.sleep.toFixed(1)} giờ)`,
+            description: `Bạn ngủ ít hơn mức 6.5 giờ. Hãy ưu tiên hoàn thành lịch "Ngừng dùng màn hình và chuẩn bị đi ngủ" lúc 22:30 tối nay.`,
+          });
+        }
+
+        // Kiểm tra mức năng lượng thấp
+        if (latest.energy <= 2) {
+          alerts.push({
+            type: 'warning',
+            icon: 'battery-low',
+            title: `Mức năng lượng ghi nhận hôm nay thấp (${latest.energy}/5)`,
+            description: `Thể trạng đang hơi mệt. Đừng quên nghỉ mắt 5 phút theo quy tắc 20-20-20 và uống đủ 1,5L nước chia nhỏ trong ngày.`,
+          });
+        }
+      }
+
+      // Kiểm tra lịch nhắc bị bỏ qua trong ngày
+      if (skippedCount > 0) {
+        alerts.push({
+          type: 'warning',
+          icon: 'bell-off',
+          title: `Có ${skippedCount} lịch nhắc bị đánh dấu bỏ qua hôm nay`,
+          description: `Nếu khung giờ chưa thuận tiện với lịch học hoặc làm việc, bạn có thể bấm biểu tượng bút chì để đổi giờ nhắc phù hợp hơn.`,
+        });
+      }
+
+      // Nếu đã có dữ liệu thật và mọi chỉ số đều tốt
+      if (alerts.length === 0) {
+        const avgSleep = (logs.reduce((s, d) => s + d.sleep, 0) / logs.length).toFixed(1);
+        alerts.push({
+          type: 'good',
+          icon: 'shield-check',
+          title: `Thói quen sinh hoạt đang duy trì tốt (${logs.length} ngày ghi nhận)`,
+          description: `Thời lượng ngủ trung bình thực tế đạt ${avgSleep} giờ/ngày và không phát hiện lịch nhắc nào bị bỏ lỡ. Hãy tiếp tục duy trì!`,
+        });
+      }
+
+      const hasWarning = alerts.some((a) => a.type === 'danger' || a.type === 'warning');
+      return { alerts, hasWarning, isEmpty: false };
+    }
+
+    function renderTrendAlerts() {
+      const { alerts, hasWarning, isEmpty } = analyzeRealTrends();
+      const badge = document.getElementById('overallStatusBadge');
+      const container = document.getElementById('alertsList');
+
+      if (isEmpty) {
+        badge.className =
+          'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-center shrink-0';
+        badge.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i><span>Chờ ghi nhận hôm nay</span>`;
+      } else if (hasWarning) {
+        badge.className =
+          'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-center shrink-0';
+        badge.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>${alerts.length} lưu ý cần quan tâm</span>`;
+      } else {
+        badge.className =
+          'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-100 self-start sm:self-center shrink-0';
+        badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Trạng thái tích cực</span>`;
+      }
+
+      container.innerHTML = alerts
+        .map((alert) => {
+          let cardStyle = 'bg-slate-50 border-slate-200 text-slate-800';
+          let iconWrap = 'bg-slate-700 text-white';
+
+          if (alert.type === 'good') {
+            cardStyle = 'bg-brand-50/60 border-brand-200/80 text-slate-900';
+            iconWrap = 'bg-brand-600 text-white';
+          } else if (alert.type === 'danger') {
+            cardStyle = 'bg-red-50/70 border-red-200 text-slate-900';
+            iconWrap = 'bg-red-700 text-white';
+          } else if (alert.type === 'warning') {
+            cardStyle = 'bg-amber-50/70 border-amber-200 text-slate-900';
+            iconWrap = 'bg-amber-700 text-white';
+          }
+
+          return `
+            <div class="rounded-xl border p-3.5 flex items-start gap-3 ${cardStyle}">
+              <div class="w-8 h-8 rounded-lg ${iconWrap} flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${alert.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <h3 class="text-xs sm:text-sm font-semibold text-slate-900 break-words">${alert.title}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed break-words">${alert.description}</p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderChartAndStats() {
+      const logs = appState.dailyLogs;
+      const todayAdherence = getCurrentAdherencePct();
+
+      document.getElementById('recordedDaysSubtext').textContent = `${logs.length}/7 ngày đã ghi nhận dữ liệu thực tế`;
+      document.getElementById('recordedCountPill').textContent = `${logs.length} ngày`;
+
+      const emptyBox = document.getElementById('emptyChartPlaceholder');
+      const canvasWrap = document.getElementById('chartCanvasWrapper');
+
+      if (logs.length === 0) {
+        document.getElementById('avgSleepStat').textContent = '--';
+        document.getElementById('avgAdherenceStat').textContent = `${todayAdherence}%`;
+        document.getElementById('avgEnergyStat').textContent = '--';
+
+        emptyBox.classList.remove('hidden');
+        canvasWrap.classList.add('hidden');
+        if (sleepChartInstance) {
+          sleepChartInstance.destroy();
+          sleepChartInstance = null;
+        }
+        return;
+      }
+
+      // Có ít nhất 1 ngày dữ liệu thực tế
+      const avgSleep = logs.reduce((s, d) => s + d.sleep, 0) / logs.length;
+      const avgAdherence = Math.round(logs.reduce((s, d) => s + d.adherence, 0) / logs.length);
+      const avgEnergy = logs.reduce((s, d) => s + d.energy, 0) / logs.length;
+
+      document.getElementById('avgSleepStat').textContent = `${avgSleep.toFixed(1)}h`;
+      document.getElementById('avgAdherenceStat').textContent = `${avgAdherence}%`;
+      document.getElementById('avgEnergyStat').textContent = `${avgEnergy.toFixed(1)}/5`;
+
+      emptyBox.classList.add('hidden');
+      canvasWrap.classList.remove('hidden');
+
+      const ctx = document.getElementById('sleepTrendChart').getContext('2d');
+      if (sleepChartInstance) {
+        sleepChartInstance.destroy();
+      }
+
+      const labels = logs.map((d) => d.label);
+      const sleepValues = logs.map((d) => d.sleep);
+      const barColors = sleepValues.map((v) => (v < 6.5 ? '#D97706' : '#0D9488'));
+
+      sleepChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Mốc 6.5h tối thiểu',
+              data: labels.map(() => 6.5),
+              borderColor: '#B45309',
+              borderWidth: 1.5,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              fill: false,
+              order: 1,
+            },
+            {
+              type: 'bar',
+              label: 'Giờ ngủ thực tế',
+              data: sleepValues,
+              backgroundColor: barColors,
+              borderRadius: 6,
+              maxBarThickness: 32,
+              order: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: function (context) {
+                  if (context.dataset.type === 'line') {
+                    return 'Ngưỡng cảnh báo thiếu ngủ: 6.5 giờ';
+                  }
+                  const item = logs[context.dataIndex];
+                  return [
+                    `Giấc ngủ: ${item.sleep.toFixed(1)} giờ`,
+                    `Hoàn thành lịch: ${item.adherence}%`,
+                    `Năng lượng: ${item.energy}/5`,
+                  ];
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 10,
+              ticks: {
+                stepSize: 2,
+                font: { family: 'Inter', size: 11 },
+                color: '#64748B',
+                callback: (v) => v + 'h',
+              },
+              grid: { color: '#F1F5F9' },
+              border: { display: false },
+            },
+            x: {
+              ticks: {
+                font: { family: 'Inter', size: 11, weight: '500' },
+                color: '#475569',
+              },
+              grid: { display: false },
+              border: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    // =========================================================================
+    // 8. ĐIỀU HƯỚNG MÀN HÌNH & TIỆN ÍCH RESPONSIVE
+    // =========================================================================
+    function showOnboardingView() {
+      document.getElementById('onboardingView').classList.remove('hidden');
+      document.getElementById('mainAppView').classList.add('hidden');
+      initOnboardingScreen();
+      lucide.createIcons();
+    }
+
+    function showAppView() {
+      document.getElementById('onboardingView').classList.add('hidden');
+      document.getElementById('mainAppView').classList.remove('hidden');
+      renderMainApp();
+    }
+
+    function renderMainApp() {
+      if (!appState || !appState.profile) {
+        showOnboardingView();
+        return;
+      }
+
+      const { name, role, birthYear } = appState.profile;
+      const ageInfo = getAgeInfo(birthYear, role);
+
+      document.getElementById('headerUserName').textContent = name;
+      document.getElementById('headerUserMeta').textContent = `${role} • ${birthYear} (${ageInfo.age} tuổi)`;
+      document.getElementById('greetingText').textContent = `Xin chào, ${name} (${role})`;
+      document.getElementById('currentDateLabel').textContent = formatVietnameseToday();
+      document.getElementById('sidebarAgeTip').textContent =
+        `Độ tuổi ${ageInfo.age}: khuyến nghị ngủ ${ageInfo.rangeLabel} và uống đủ 1,5L nước mỗi ngày.`;
+      document.getElementById('recommendedSleepHint').textContent = `Khuyến nghị: ${ageInfo.rangeLabel}`;
+
+      renderTrendAlerts();
+      renderReminders();
+      renderJournalForm();
+      renderChartAndStats();
+      lucide.createIcons();
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-sm transition-opacity duration-300 bg-white ${
+        isSuccess ? 'border-brand-200 text-slate-900' : 'border-slate-200 text-slate-800'
+      }`;
+      toast.innerHTML = `
+        <i data-lucide="${isSuccess ? 'check-circle-2' : 'info'}" class="w-4 h-4 ${
+        isSuccess ? 'text-brand-600' : 'text-slate-500'
+      } shrink-0"></i>
+        <span class="break-words">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Tự động tính lại kích thước biểu đồ khi kéo thay đổi chiều ngang/dọc cửa sổ
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (sleepChartInstance) {
+          sleepChartInstance.resize();
+        }
+      }, 120);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (appState && appState.profile) {
+        showAppView();
+      } else {
+        showOnboardingView();
+      }
+    });
+  </script>
+</body>
+</html>
