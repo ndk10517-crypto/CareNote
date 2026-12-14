@@ -28,4 +28,4 @@ Busy students and households often struggle to keep consistent daily habits—su
 ## Getting Started
 
 1. Clone or download the repository.
-2. Open `CareNote.html` directly in a modern web browser (or deploy via GitHub Pages / Netlify / Vercel).
+2. Open `index.html` directly in a modern web browser (or deploy via GitHub Pages / Netlify / Vercel).
