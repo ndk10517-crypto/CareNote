@@ -1,43 +1,121 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareNote — Nhắc lịch &amp; Theo dõi thói quen sức khỏe</title>
+  <title>CareNote — Trợ lý nhắc lịch &amp; Chăm sóc sức khỏe thông minh</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
-      --bg-app: #f4f6f9;
+      /* Pastel Light Mode + Apple Blue */
+      --bg-app: #f4f7fb;
       --bg-card: #ffffff;
-      --bg-muted: #eef2f6;
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(203, 213, 225, 0.65);
-      --text-primary: #0f172a;
+      --bg-elevated: #f8fafd;
+      --bg-muted: #edf2f8;
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-topbar: rgba(244, 247, 251, 0.74);
+      --glass-border: rgba(196, 210, 228, 0.65);
+
+      --text-primary: #111827;
       --text-secondary: #475569;
       --text-muted: #64748b;
       --border-color: #e2e8f0;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #f0fdfa;
-      --accent-text: #0f766e;
+
+      /* Apple Blue */
+      --accent: #007aff;
+      --accent-hover: #0062cc;
+      --accent-soft: #ebf5ff;
+      --accent-sky: #e0f2fe;
+      --accent-text: #0062cc;
+      --accent-ring: rgba(0, 122, 255, 0.18);
+
+      /* Pastel Semantic Tokens */
+      --mint-bg: #ecfdf5;
+      --mint-border: #a7f3d0;
+      --mint-text: #065f46;
+
+      --lavender-bg: #f5f3ff;
+      --lavender-border: #ddd6fe;
+      --lavender-text: #5b21b6;
+
       --warn-bg: #fffbeb;
-      --warn-border: #fcd34d;
+      --warn-border: #fde68a;
       --warn-text: #92400e;
+
       --danger-bg: #fef2f2;
-      --danger-border: #fca5a5;
+      --danger-border: #fecaca;
       --danger-text: #991b1b;
+
       --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
       --ok-text: #065f46;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-glass: 0 8px 24px -6px rgba(15, 23, 42, 0.07);
+
+      --pastel-glow-1: rgba(0, 122, 255, 0.08);
+      --pastel-glow-2: rgba(167, 243, 208, 0.28);
+      --pastel-glow-3: rgba(221, 214, 254, 0.22);
+
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+      --shadow-glass: 0 10px 28px -8px rgba(15, 23, 42, 0.08);
       --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
       --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-      --sidebar-w: 248px;
+      --sidebar-w: 256px;
       --sidebar-collapsed-w: 76px;
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #0b0f17;
+      --bg-card: #161e2e;
+      --bg-elevated: #1c2538;
+      --bg-muted: #1e293b;
+      --glass-bg: rgba(22, 30, 46, 0.78);
+      --glass-topbar: rgba(11, 15, 23, 0.76);
+      --glass-border: rgba(148, 163, 184, 0.16);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: rgba(148, 163, 184, 0.16);
+
+      /* Apple Blue Dark */
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --accent-soft: rgba(10, 132, 255, 0.16);
+      --accent-sky: rgba(56, 189, 248, 0.15);
+      --accent-text: #60a5fa;
+      --accent-ring: rgba(10, 132, 255, 0.28);
+
+      --mint-bg: rgba(16, 185, 129, 0.14);
+      --mint-border: rgba(52, 211, 153, 0.28);
+      --mint-text: #6ee7b7;
+
+      --lavender-bg: rgba(139, 92, 246, 0.16);
+      --lavender-border: rgba(167, 139, 250, 0.28);
+      --lavender-text: #c4b5fd;
+
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(251, 191, 36, 0.3);
+      --warn-text: #fcd34d;
+
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(248, 113, 113, 0.32);
+      --danger-text: #fca5a5;
+
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.28);
+      --ok-text: #6ee7b7;
+
+      --pastel-glow-1: rgba(10, 132, 255, 0.12);
+      --pastel-glow-2: rgba(16, 185, 129, 0.08);
+      --pastel-glow-3: rgba(139, 92, 246, 0.09);
+
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+      --shadow-card: 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+      --shadow-glass: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -60,11 +138,13 @@
       -moz-osx-font-smoothing: grayscale;
       background-color: var(--bg-app);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(15, 118, 110, 0.06), transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(2, 132, 199, 0.05), transparent 38%);
+        radial-gradient(circle at 10% 6%, var(--pastel-glow-1), transparent 40%),
+        radial-gradient(circle at 88% 10%, var(--pastel-glow-2), transparent 36%),
+        radial-gradient(circle at 50% 92%, var(--pastel-glow-3), transparent 42%);
       color: var(--text-primary);
       overflow-x: clip;
       min-height: 100vh;
+      transition: background-color 260ms var(--spring-smooth), color 220ms ease;
     }
 
     button,
@@ -87,7 +167,7 @@
     }
 
     button:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
     }
 
     button:focus-visible,
@@ -117,31 +197,12 @@
       height: 14px;
       border-radius: 3px;
       flex-shrink: 0;
-      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16);
       display: inline-block;
       vertical-align: middle;
     }
 
-    /* Onboarding Screen */
-    .onboarding-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: clamp(12px, 3vw, 24px);
-      z-index: 90;
-      overflow-y: auto;
-    }
-
-    .onboarding-backdrop.active {
-      display: flex;
-      animation: fadeGlassIn 260ms var(--spring-smooth);
-    }
-
+    /* Animations */
     @keyframes fadeGlassIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -150,7 +211,7 @@
     @keyframes viewPopIn {
       from {
         opacity: 0;
-        transform: translateY(8px) scale(0.99);
+        transform: translateY(8px) scale(0.992);
       }
       to {
         opacity: 1;
@@ -158,26 +219,177 @@
       }
     }
 
+    @keyframes bounceArrive {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-4px) scale(1.012); box-shadow: 0 0 0 3px var(--accent-ring); }
+      72% { transform: translateY(2px) scale(0.998); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .scroll-bounce-highlight {
+      animation: bounceArrive 640ms var(--spring-bounce);
+    }
+
+    /* Toast Notifications with Blue Progress Bar */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(370px, calc(100vw - 24px));
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px 15px;
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: toastSlideIn 320ms var(--spring-bounce);
+      transition: opacity 240ms ease, transform 240ms var(--spring-smooth);
+    }
+
+    .toast-item.closing {
+      opacity: 0;
+      transform: translateX(18px) scale(0.96);
+    }
+
+    @keyframes toastSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .toast-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.45;
+      padding-top: 2px;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .toast-close:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .toast-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.5px;
+      background: var(--accent-soft);
+    }
+
+    .toast-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      animation-name: toastCountdown;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes toastCountdown {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* Modals (Onboarding & Custom Confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 23, 0.5);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 3vw, 24px);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeGlassIn 240ms var(--spring-smooth);
+    }
+
     .onboarding-card {
       width: 100%;
-      max-width: 540px;
+      max-width: 550px;
       background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
       border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: clamp(20px, 4vw, 32px);
-      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+      border-radius: 22px;
+      padding: clamp(20px, 4vw, 30px);
+      box-shadow: 0 24px 52px -12px rgba(15, 23, 42, 0.25);
       max-height: 92dvh;
       overflow-y: auto;
       animation: viewPopIn 320ms var(--spring-bounce);
+    }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+      animation: viewPopIn 280ms var(--spring-bounce);
     }
 
     .onboarding-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
@@ -186,19 +398,20 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       color: var(--accent);
     }
 
     .brand-mark {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
-      background: var(--accent);
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #38bdf8);
       color: #ffffff;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px var(--accent-ring);
       transition: transform 240ms var(--spring-bounce);
     }
 
@@ -207,7 +420,7 @@
     }
 
     .onboarding-title {
-      font-size: clamp(1.3rem, 2.5vw, 1.55rem);
+      font-size: clamp(1.28rem, 2.5vw, 1.52rem);
       font-weight: 700;
       letter-spacing: -0.02em;
       margin-bottom: 6px;
@@ -216,16 +429,16 @@
     .onboarding-sub {
       color: var(--text-secondary);
       font-size: 0.92rem;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .form-label {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-primary);
       margin-bottom: 6px;
@@ -238,22 +451,23 @@
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
-      background: rgba(255, 255, 255, 0.9);
-      font-size: 0.94rem;
+      background: var(--bg-elevated);
+      font-size: 0.92rem;
       color: var(--text-primary);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 200ms var(--spring-bounce);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
 
     .form-input:focus,
     .form-select:focus,
     .form-textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+      background: var(--bg-card);
     }
 
     .role-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
       gap: 8px;
     }
 
@@ -264,8 +478,8 @@
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
-      background: rgba(255, 255, 255, 0.85);
-      font-size: 0.88rem;
+      background: var(--bg-elevated);
+      font-size: 0.87rem;
       font-weight: 500;
       color: var(--text-primary);
       text-align: left;
@@ -273,8 +487,8 @@
     }
 
     .role-btn:hover {
-      border-color: #94a3b8;
-      background: #f8fafc;
+      border-color: var(--accent);
+      background: var(--accent-soft);
       transform: translateY(-1px);
     }
 
@@ -283,7 +497,6 @@
       background: var(--accent-soft);
       color: var(--accent-text);
       font-weight: 600;
-      transform: scale(1.01);
     }
 
     .age-hint {
@@ -294,7 +507,7 @@
     }
 
     .default-preview-box {
-      background: rgba(248, 250, 252, 0.88);
+      background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       padding: 12px 14px;
@@ -302,7 +515,7 @@
     }
 
     .default-preview-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -324,46 +537,67 @@
       gap: 8px;
     }
 
+    /* Buttons */
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: var(--radius-sm);
-      padding: 10px 16px;
-      font-size: 0.92rem;
+      padding: 9px 15px;
+      font-size: 0.9rem;
       font-weight: 600;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 3px 10px var(--accent-ring);
     }
 
     .btn-primary:hover {
       background: var(--accent-hover);
       transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
+      box-shadow: 0 6px 16px var(--accent-ring);
     }
 
     .btn-secondary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.82);
+      gap: 6px;
+      background: var(--bg-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
-      padding: 8px 13px;
-      font-size: 0.86rem;
+      padding: 8px 12px;
+      font-size: 0.85rem;
       font-weight: 500;
       white-space: nowrap;
     }
 
     .btn-secondary:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
       transform: translateY(-1px);
     }
 
@@ -383,18 +617,18 @@
     }
 
     .btn-ghost:hover {
-      background: rgba(148, 163, 184, 0.16);
+      background: var(--bg-muted);
       color: var(--text-primary);
     }
 
-    /* Language Switcher Pill with Flags */
-    .lang-toggle-btn {
+    /* Pills in Topbar */
+    .pill-toggle-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 6px 11px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
+      background: var(--bg-card);
       border: 1px solid var(--glass-border);
       font-size: 0.82rem;
       font-weight: 600;
@@ -403,10 +637,11 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .lang-toggle-btn:hover {
-      background: #ffffff;
+    .pill-toggle-btn:hover {
       border-color: var(--accent);
-      transform: translateY(-1px) scale(1.02);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      transform: translateY(-1px);
     }
 
     /* App Shell */
@@ -448,7 +683,7 @@
       align-items: center;
       gap: 10px;
       padding: 4px 6px 16px;
-      border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+      border-bottom: 1px solid var(--border-color);
       margin-bottom: 12px;
       min-width: 0;
     }
@@ -471,13 +706,13 @@
 
     .sidebar-brand-name {
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      font-size: 1.06rem;
+      letter-spacing: -0.015em;
       white-space: nowrap;
     }
 
     .sidebar-brand-tag {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       white-space: nowrap;
     }
@@ -513,12 +748,12 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 170px;
+      max-width: 175px;
       transition: opacity 180ms ease, max-width 260ms var(--spring-smooth);
     }
 
     .nav-item:hover {
-      background: rgba(241, 245, 249, 0.85);
+      background: var(--bg-muted);
       color: var(--text-primary);
       transform: translateX(2px);
     }
@@ -530,21 +765,21 @@
     .nav-item.active {
       background: var(--accent-soft);
       color: var(--accent-text);
-      border-color: rgba(15, 118, 110, 0.18);
+      border-color: var(--accent-ring);
       font-weight: 600;
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
+      box-shadow: 0 2px 10px var(--accent-ring);
     }
 
     .sidebar-footer {
-      border-top: 1px solid rgba(203, 213, 225, 0.55);
+      border-top: 1px solid var(--border-color);
       padding-top: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .user-card {
-      background: rgba(248, 250, 252, 0.85);
+      background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
       padding: 10px;
@@ -564,7 +799,7 @@
       height: 32px;
       border-radius: 999px;
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--accent-text);
       display: grid;
       place-items: center;
       font-weight: 700;
@@ -594,7 +829,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Main Content */
+    /* Main Area & Topbar */
     .main-area {
       flex: 1;
       min-width: 0;
@@ -602,12 +837,11 @@
       flex-direction: column;
     }
 
-    /* Glass Topbar so content & text scroll visibly underneath */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 25;
-      background: rgba(244, 246, 249, 0.68);
+      background: var(--glass-topbar);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
       border-bottom: 1px solid var(--glass-border);
@@ -636,14 +870,14 @@
       height: 36px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.78);
+      background: var(--bg-card);
       color: var(--text-primary);
       flex-shrink: 0;
     }
 
     .hamburger-btn:hover {
-      background: #ffffff;
       border-color: var(--accent);
+      color: var(--accent);
       transform: scale(1.04);
     }
 
@@ -678,9 +912,9 @@
 
     .content-container {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: clamp(14px, 3vw, 24px) clamp(14px, 3vw, 28px) 92px;
+      padding: clamp(14px, 3vw, 24px) clamp(14px, 3vw, 28px) 96px;
     }
 
     .view-section {
@@ -692,12 +926,101 @@
       animation: viewPopIn 280ms var(--spring-bounce);
     }
 
+    /* Smart Notification Banner (Due Reminder) */
+    .due-banner {
+      display: none;
+      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: viewPopIn 280ms var(--spring-bounce);
+    }
+
+    .due-banner.active {
+      display: flex;
+    }
+
+    /* Pastel Hero Briefing + Weather Bar */
+    .briefing-card {
+      background: linear-gradient(135deg, var(--accent-soft), var(--mint-bg) 52%, var(--lavender-bg));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 2.2vw, 20px);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .briefing-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .briefing-tabs {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .briefing-tab {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .briefing-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .briefing-summary {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .briefing-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     /* Cards & Grids */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .card {
@@ -707,12 +1030,17 @@
       padding: clamp(14px, 2.2vw, 20px);
       box-shadow: var(--shadow-sm);
       min-width: 0;
-      transition: transform 220ms var(--spring-bounce), box-shadow 220ms var(--spring-smooth);
+      transition: transform 220ms var(--spring-bounce), box-shadow 220ms var(--spring-smooth), background-color 220ms ease;
     }
 
     .card:hover {
-      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+      box-shadow: var(--shadow-card);
     }
+
+    .kpi-card-pastel-1 { background: linear-gradient(180deg, var(--bg-card), var(--accent-soft)); }
+    .kpi-card-pastel-2 { background: linear-gradient(180deg, var(--bg-card), var(--mint-bg)); }
+    .kpi-card-pastel-3 { background: linear-gradient(180deg, var(--bg-card), var(--lavender-bg)); }
+    .kpi-card-pastel-4 { background: linear-gradient(180deg, var(--bg-card), var(--warn-bg)); }
 
     .today-reminders-card {
       display: flex;
@@ -727,9 +1055,11 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      gap: 8px;
       margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
     }
 
     .card-header-row {
@@ -752,12 +1082,12 @@
     .kpi-label {
       font-size: 0.8rem;
       color: var(--text-secondary);
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 6px;
     }
 
     .kpi-value {
-      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+      font-size: clamp(1.35rem, 2.4vw, 1.65rem);
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -770,9 +1100,64 @@
 
     .main-grid-2 {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
       gap: 16px;
       margin-bottom: 18px;
+    }
+
+    /* Mini Assistant */
+    .assistant-card {
+      margin-bottom: 16px;
+      border-color: var(--accent-ring);
+      background: linear-gradient(135deg, var(--bg-card), var(--accent-soft));
+    }
+
+    .assistant-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .assistant-input-row .form-input {
+      flex: 1 1 240px;
+    }
+
+    .voice-btn.listening {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+      animation: pulseVoice 1s infinite;
+    }
+
+    @keyframes pulseVoice {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+    }
+
+    .assistant-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .assistant-reply {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      display: none;
+    }
+
+    .assistant-reply.active {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: viewPopIn 220ms var(--spring-bounce);
     }
 
     /* Reminder items */
@@ -786,7 +1171,7 @@
       padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-color);
-      background: #ffffff;
+      background: var(--bg-elevated);
       font-size: 0.8rem;
       font-weight: 500;
       color: var(--text-secondary);
@@ -795,6 +1180,8 @@
 
     .chip-btn:hover {
       transform: translateY(-1px);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
 
     .chip-btn.active {
@@ -813,7 +1200,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       padding: 13px 14px;
-      background: #ffffff;
+      background: var(--bg-elevated);
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -823,12 +1210,11 @@
 
     .reminder-item:hover {
       transform: translateY(-1px);
-      border-color: #cbd5e1;
+      border-color: var(--accent);
     }
 
     .reminder-item.done {
-      background: #f8fafc;
-      opacity: 0.85;
+      opacity: 0.72;
     }
 
     .reminder-main {
@@ -843,8 +1229,8 @@
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      border: 1.5px solid #94a3b8;
-      background: #ffffff;
+      border: 1.5px solid var(--text-muted);
+      background: var(--bg-card);
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -895,7 +1281,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 600;
@@ -903,9 +1289,19 @@
       color: var(--text-secondary);
     }
 
-    .badge-teal {
+    .badge-accent {
       background: var(--accent-soft);
       color: var(--accent-text);
+    }
+
+    .badge-mint {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+    }
+
+    .badge-lavender {
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
     }
 
     .reminder-actions {
@@ -918,7 +1314,7 @@
 
     .water-bar-wrap {
       margin-top: 8px;
-      background: #e2e8f0;
+      background: var(--bg-muted);
       height: 7px;
       border-radius: 999px;
       overflow: hidden;
@@ -932,7 +1328,7 @@
       transition: width 320ms var(--spring-bounce);
     }
 
-    /* Check-in & Alerts */
+    /* Check-in, Mood Guidance & Focus Timer */
     .mood-row {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -944,7 +1340,7 @@
       padding: 8px 4px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
-      background: #ffffff;
+      background: var(--bg-elevated);
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-secondary);
@@ -953,6 +1349,7 @@
 
     .mood-btn:hover {
       transform: translateY(-1px);
+      border-color: var(--accent);
     }
 
     .mood-btn.active {
@@ -966,8 +1363,8 @@
       border-radius: var(--radius-md);
       padding: 12px 14px;
       border: 1px solid var(--border-color);
-      background: #f8fafc;
-      font-size: 0.86rem;
+      background: var(--bg-elevated);
+      font-size: 0.85rem;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -988,8 +1385,47 @@
 
     .alert-box.ok {
       background: var(--ok-bg);
-      border-color: #a7f3d0;
+      border-color: var(--ok-border);
       color: var(--ok-text);
+    }
+
+    .alert-box.info {
+      background: var(--accent-soft);
+      border-color: var(--accent-ring);
+      color: var(--accent-text);
+    }
+
+    .guidance-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .focus-timer-display {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      margin: 6px 0 10px;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 300ms linear;
     }
 
     /* Add Reminder Form */
@@ -999,7 +1435,7 @@
       gap: 14px;
     }
 
-    /* Schedule / Timetable */
+    /* Schedule / List Routine */
     .day-tabs {
       display: flex;
       gap: 6px;
@@ -1011,7 +1447,7 @@
       padding: 7px 13px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
-      background: #ffffff;
+      background: var(--bg-elevated);
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-secondary);
@@ -1019,13 +1455,14 @@
 
     .day-tab-btn:hover {
       transform: translateY(-1px);
+      border-color: var(--accent);
     }
 
     .day-tab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 3px 10px var(--accent-ring);
     }
 
     .table-scroll {
@@ -1033,7 +1470,7 @@
       overflow-x: auto;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      background: #ffffff;
+      background: var(--bg-card);
     }
 
     table.tkb-table {
@@ -1056,7 +1493,7 @@
     }
 
     table.tkb-table th {
-      background: #f8fafc;
+      background: var(--bg-elevated);
       font-weight: 600;
       color: var(--text-secondary);
       font-size: 0.8rem;
@@ -1110,6 +1547,51 @@
       font-size: 0.88rem;
     }
 
+    /* Non-student List Schedule */
+    .routine-form-grid {
+      display: grid;
+      grid-template-columns: 130px 130px minmax(180px, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .routine-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    .routine-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     /* Trends */
     .chart-box {
       position: relative;
@@ -1117,7 +1599,7 @@
       width: 100%;
     }
 
-    /* Bottom Navigation for narrow/mobile viewports */
+    /* Bottom Navigation */
     .bottom-nav {
       display: none;
       position: fixed;
@@ -1165,10 +1647,13 @@
       transform: translateY(-2px);
     }
 
-    /* Responsive Breakpoints */
     @media (max-width: 980px) {
       .main-grid-2 {
         grid-template-columns: 1fr;
+      }
+
+      .routine-form-grid {
+        grid-template-columns: 1fr 1fr;
       }
     }
 
@@ -1196,12 +1681,22 @@
         justify-content: flex-end;
       }
 
-      .lang-toggle-btn .lang-label {
+      .pill-toggle-btn .pill-label {
         display: none;
       }
 
       .manual-schedule-actions {
         width: 100%;
+      }
+
+      .routine-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toast-container {
+        right: 12px;
+        left: 12px;
+        width: auto;
       }
     }
   </style>
@@ -1234,8 +1729,28 @@
     </symbol>
   </svg>
 
+  <!-- Toast Popup Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="confirmResetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmResetTitle">
+    <div class="confirm-card">
+      <h2 id="confirmResetTitle" class="card-title" style="margin-bottom:8px;">
+        <i data-lucide="alert-triangle" class="icon-svg" style="color:#ef4444;"></i>
+        <span data-i18n="resetModalTitle">Đặt lại dữ liệu CareNote?</span>
+      </h2>
+      <p id="confirmResetDesc" style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:18px;" data-i18n="resetConfirm">
+        Xóa toàn bộ hồ sơ, lịch nhắc, thời gian biểu và nhật ký để thiết lập lại từ đầu?
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnCancelReset" class="btn-secondary" data-i18n="btnCancel">Hủy</button>
+        <button type="button" id="btnConfirmReset" class="btn-danger" data-i18n="btnConfirmReset">Xác nhận đặt lại</button>
+      </div>
+    </div>
+  </div>
+
   <!-- First-Time Onboarding Modal -->
-  <div id="onboardingModal" class="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+  <div id="onboardingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
     <div class="onboarding-card">
       <div class="onboarding-top-bar">
         <div class="onboarding-brand">
@@ -1244,10 +1759,16 @@
           </div>
           <span>CareNote</span>
         </div>
-        <button type="button" class="lang-toggle-btn" data-action="toggle-lang" aria-label="Switch language">
-          <svg class="flag-svg" id="onbFlagIcon"><use href="#flag-us"></use></svg>
-          <span class="lang-label" id="onbLangLabel">EN</span>
-        </button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="pill-toggle-btn" data-action="toggle-theme" aria-label="Toggle theme">
+            <i data-lucide="moon" class="icon-sm theme-icon-target"></i>
+            <span class="pill-label theme-label-target">Tối</span>
+          </button>
+          <button type="button" class="pill-toggle-btn" data-action="toggle-lang" aria-label="Switch language">
+            <svg class="flag-svg" id="onbFlagIcon"><use href="#flag-us"></use></svg>
+            <span class="pill-label" id="onbLangLabel">EN</span>
+          </button>
+        </div>
       </div>
 
       <h1 id="onbTitle" class="onboarding-title" data-i18n="onbTitle">Thiết lập hồ sơ CareNote lần đầu</h1>
@@ -1322,7 +1843,7 @@
           </div>
           <div class="sidebar-brand-text">
             <div class="sidebar-brand-name">CareNote</div>
-            <div class="sidebar-brand-tag" data-i18n="brandTag">Nhắc lịch &amp; Thói quen</div>
+            <div class="sidebar-brand-tag" data-i18n="brandTag">Trợ lý sức khỏe &amp; lịch nhắc</div>
           </div>
         </div>
 
@@ -1333,7 +1854,7 @@
           </button>
           <button type="button" class="nav-item" data-view="schedule">
             <i data-lucide="calendar-days" class="icon-svg"></i>
-            <span class="nav-label" data-i18n="navSchedule">Thời khóa biểu</span>
+            <span id="sidebarScheduleLabel" class="nav-label" data-i18n="navSchedule">Thời khóa biểu</span>
           </button>
           <button type="button" class="nav-item" data-view="add">
             <i data-lucide="plus-circle" class="icon-svg"></i>
@@ -1341,7 +1862,7 @@
           </button>
           <button type="button" class="nav-item" data-view="trends">
             <i data-lucide="trending-up" class="icon-svg"></i>
-            <span class="nav-label" data-i18n="navTrends">Xu hướng &amp; Cảnh báo</span>
+            <span class="nav-label" data-i18n="navTrends">Xu hướng &amp; Sao lưu</span>
           </button>
         </nav>
       </div>
@@ -1358,7 +1879,7 @@
           <i data-lucide="user-cog" class="icon-sm"></i>
           <span class="nav-label" data-i18n="btnEditProfile">Sửa hồ sơ</span>
         </button>
-        <button type="button" class="btn-ghost" data-action="reset-all" style="justify-content:flex-start; color:#b91c1c;">
+        <button type="button" class="btn-ghost" data-action="reset-all" style="justify-content:flex-start; color:#ef4444;">
           <i data-lucide="rotate-ccw" class="icon-sm"></i>
           <span class="nav-label" data-i18n="btnResetData">Đặt lại dữ liệu</span>
         </button>
@@ -1380,9 +1901,17 @@
         </div>
 
         <div class="topbar-actions">
-          <button type="button" class="lang-toggle-btn" data-action="toggle-lang" aria-label="Toggle Vietnamese / English">
+          <button type="button" id="btnEnableNotify" class="pill-toggle-btn" data-action="request-notify" aria-label="Notifications">
+            <i data-lucide="bell" class="icon-sm"></i>
+            <span id="notifyStatusLabel" class="pill-label">Thông báo</span>
+          </button>
+          <button type="button" id="themeToggleBtn" class="pill-toggle-btn" data-action="toggle-theme" aria-label="Toggle Light/Dark theme">
+            <i data-lucide="moon" class="icon-sm theme-icon-target"></i>
+            <span class="pill-label theme-label-target">Tối</span>
+          </button>
+          <button type="button" class="pill-toggle-btn" data-action="toggle-lang" aria-label="Toggle Vietnamese / English">
             <svg class="flag-svg" id="topFlagIcon"><use href="#flag-us"></use></svg>
-            <span class="lang-label" id="topLangLabel">EN</span>
+            <span class="pill-label" id="topLangLabel">EN</span>
           </button>
         </div>
       </header>
@@ -1390,32 +1919,104 @@
       <main class="content-container">
         <!-- VIEW 1: DASHBOARD -->
         <section id="view-dashboard" class="view-section active">
+          <!-- Due Reminder Interactive Banner -->
+          <div id="dueReminderBanner" class="due-banner" role="region" aria-live="polite">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="toast-icon"><i data-lucide="alarm-clock" class="icon-sm"></i></div>
+              <div style="min-width:0;">
+                <div style="font-size:0.78rem; font-weight:700; color:var(--accent-text);" data-i18n="dueBannerTag">ĐẾN GIỜ NHẮC NHỞ</div>
+                <div id="dueBannerTitle" style="font-weight:600; font-size:0.93rem;">—</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnDueComplete" class="btn-primary" data-i18n="btnDone">Hoàn thành</button>
+              <button type="button" id="btnDueSnooze" class="btn-secondary" data-i18n="btnSnooze10">Hoãn 10 phút</button>
+            </div>
+          </div>
+
+          <!-- Daily Briefing / Evening Wrap-up + Weather API -->
+          <div id="briefingCard" class="briefing-card">
+            <div class="briefing-top">
+              <div>
+                <div id="briefingGreeting" style="font-size:1.08rem; font-weight:700; margin-bottom:4px;">CareNote</div>
+                <div class="weather-pill" id="weatherBadge">
+                  <i data-lucide="cloud-sun" class="icon-sm" style="color:var(--accent);"></i>
+                  <span id="weatherText">—</span>
+                </div>
+              </div>
+              <div class="briefing-tabs">
+                <button type="button" class="briefing-tab active" data-briefing="morning" data-i18n="briefMorning">Đầu ngày</button>
+                <button type="button" class="briefing-tab" data-briefing="evening" data-i18n="briefEvening">Cuối ngày</button>
+              </div>
+            </div>
+            <div id="briefingSummary" class="briefing-summary"></div>
+            <div class="briefing-meta-row">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span id="streakBadge" class="badge badge-mint">0 ngày liên tiếp</span>
+                <span id="weatherTipBadge" class="badge badge-accent">—</span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btnCarryOver" class="btn-secondary" style="display:none;" data-i18n="btnCarryOver">Chuyển việc chưa xong sang ngày mai</button>
+                <button type="button" class="btn-ghost" data-scroll-target="#focusTimerCard" data-i18n="btnJumpFocus">Tới bộ đếm tập trung</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Grid -->
           <div class="kpi-grid">
-            <div class="card">
+            <div class="card kpi-card-pastel-1">
               <div class="kpi-label" data-i18n="kpiCompletion">Hoàn thành hôm nay</div>
               <div id="kpiCompletionVal" class="kpi-value">0/3</div>
               <div id="kpiCompletionSub" class="kpi-sub">0% hoàn thành</div>
             </div>
-            <div class="card">
+            <div class="card kpi-card-pastel-2">
               <div class="kpi-label" data-i18n="kpiWater">Lượng nước hôm nay</div>
               <div id="kpiWaterVal" class="kpi-value">0 / 1,500 ml</div>
               <div id="kpiWaterSub" class="kpi-sub">Mục tiêu 1,500 ml</div>
             </div>
-            <div class="card">
+            <div class="card kpi-card-pastel-3">
               <div class="kpi-label" data-i18n="kpiSleep">Giấc ngủ ghi nhận</div>
               <div id="kpiSleepVal" class="kpi-value">—</div>
               <div id="kpiSleepSub" class="kpi-sub">Chưa ghi nhật ký</div>
             </div>
-            <div class="card">
-              <div class="kpi-label" data-i18n="kpiAlerts">Cảnh báo xu hướng</div>
+            <div class="card kpi-card-pastel-4">
+              <div class="kpi-label" data-i18n="kpiAlerts">Cảnh báo &amp; Chuỗi</div>
               <div id="kpiAlertsVal" class="kpi-value">0</div>
               <div id="kpiAlertsSub" class="kpi-sub">Chưa có dữ liệu chuỗi</div>
             </div>
           </div>
 
+          <!-- Mini Assistant (Natural Language + Voice) -->
+          <div id="assistantCard" class="card assistant-card">
+            <div class="card-header-row" style="margin-bottom:10px;">
+              <h2 class="card-title">
+                <i data-lucide="sparkles" class="icon-svg" style="color:var(--accent)"></i>
+                <span data-i18n="assistantTitle">Trợ lý nhập nhanh &amp; giọng nói</span>
+              </h2>
+              <span class="badge badge-accent" data-i18n="assistantBadge">Thông minh</span>
+            </div>
+            <form id="assistantForm" class="assistant-input-row">
+              <input id="assistantInput" type="text" class="form-input" placeholder="VD: Nhắc ôn Toán lúc 20:30 · Ngủ 6 tiếng, năng lượng 2 · Uống 250ml" />
+              <button type="button" id="btnVoiceInput" class="btn-secondary voice-btn" aria-label="Voice input">
+                <i data-lucide="mic" class="icon-sm"></i>
+                <span data-i18n="btnVoice">Nói</span>
+              </button>
+              <button type="submit" class="btn-primary">
+                <i data-lucide="send" class="icon-sm"></i>
+                <span data-i18n="btnSendAssistant">Thực hiện</span>
+              </button>
+            </form>
+            <div class="assistant-chips">
+              <button type="button" class="chip-btn assistant-sample" data-sample="Nhắc ôn Toán lúc 20:30" data-sample-en="Remind me to study Math at 20:30" data-i18n="sample1">Nhắc ôn Toán lúc 20:30</button>
+              <button type="button" class="chip-btn assistant-sample" data-sample="Ngủ 5.5 tiếng, năng lượng 2" data-sample-en="Slept 5.5 hours, energy 2" data-i18n="sample2">Ngủ 5.5 tiếng, năng lượng 2</button>
+              <button type="button" class="chip-btn assistant-sample" data-sample="Uống 250ml" data-sample-en="Drink 250ml" data-i18n="sample3">Uống 250ml</button>
+            </div>
+            <div id="assistantReply" class="assistant-reply"></div>
+          </div>
+
           <div class="main-grid-2">
             <!-- Today's Reminders -->
-            <div class="card today-reminders-card">
+            <div id="todayRemindersCard" class="card today-reminders-card">
               <div class="card-header-row">
                 <h2 class="card-title">
                   <i data-lucide="check-square" class="icon-svg" style="color:var(--accent)"></i>
@@ -1429,6 +2030,7 @@
               </div>
               <div id="reminderList" class="reminder-list"></div>
               <div class="card-footer-actions">
+                <button type="button" class="btn-secondary" id="btnTestNotify" data-i18n="btnTestNotify">Thử nhắc ngay</button>
                 <button type="button" class="btn-primary" data-action="go-add">
                   <i data-lucide="plus" class="icon-sm"></i>
                   <span data-i18n="btnNewReminder">Tạo lịch nhắc</span>
@@ -1436,9 +2038,10 @@
               </div>
             </div>
 
-            <!-- Quick Check-in & Smart Alerts -->
+            <!-- Right Column: Check-in, Mood-specific Guidance & Focus/20-20-20 Timer -->
             <div style="display:flex; flex-direction:column; gap:16px;">
-              <div class="card">
+              <!-- Check-in -->
+              <div id="checkinCard" class="card">
                 <h2 class="card-title" style="margin-bottom:12px;">
                   <i data-lucide="moon-star" class="icon-svg" style="color:var(--accent)"></i>
                   <span data-i18n="checkinTitle">Nhật ký giấc ngủ &amp; trạng thái</span>
@@ -1452,7 +2055,7 @@
                   </div>
 
                   <div class="form-group">
-                    <label class="form-label" data-i18n="lblEnergy">Mức năng lượng (1–5)</label>
+                    <label class="form-label" data-i18n="lblEnergy">Mức năng lượng / Tâm trạng (1–5)</label>
                     <div class="mood-row" id="moodRow">
                       <button type="button" class="mood-btn" data-mood="1">1</button>
                       <button type="button" class="mood-btn" data-mood="2">2</button>
@@ -1474,103 +2077,175 @@
                 </form>
               </div>
 
-              <div class="card">
+              <!-- Mood & Health Specific Reminders / Alerts -->
+              <div id="alertsCard" class="card">
                 <h2 class="card-title" style="margin-bottom:10px;">
-                  <i data-lucide="bell-ring" class="icon-svg" style="color:var(--accent)"></i>
-                  <span data-i18n="alertsCardTitle">Cảnh báo sớm</span>
+                  <i data-lucide="heart-handshake" class="icon-svg" style="color:var(--accent)"></i>
+                  <span data-i18n="alertsCardTitle">Nhắc nhở theo tâm trạng &amp; Cảnh báo</span>
                 </h2>
                 <div id="dashboardAlerts"></div>
+              </div>
+
+              <!-- Focus & 20-20-20 Timer -->
+              <div id="focusTimerCard" class="card">
+                <div class="card-header-row" style="margin-bottom:8px;">
+                  <h2 class="card-title">
+                    <i data-lucide="timer" class="icon-svg" style="color:var(--accent)"></i>
+                    <span data-i18n="focusTitle">Tập trung &amp; Nghỉ mắt 20-20-20</span>
+                  </h2>
+                  <span id="focusModeBadge" class="badge badge-lavender">Focus 25m</span>
+                </div>
+                <div id="focusCountdown" class="focus-timer-display">25:00</div>
+                <div class="timer-progress-track">
+                  <div id="focusProgressFill" class="timer-progress-fill"></div>
+                </div>
+                <div class="filter-row" style="margin-bottom:10px;">
+                  <button type="button" class="chip-btn active" data-timer-preset="focus-25">25m</button>
+                  <button type="button" class="chip-btn" data-timer-preset="focus-45">45m</button>
+                  <button type="button" class="chip-btn" data-timer-preset="focus-60">60m</button>
+                  <button type="button" class="chip-btn" data-timer-preset="eye-20" data-i18n="eye20Chip">Nghỉ mắt 20s</button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btnFocusToggle" class="btn-primary">
+                    <i data-lucide="play" class="icon-sm"></i>
+                    <span id="focusToggleLabel" data-i18n="btnStart">Bắt đầu</span>
+                  </button>
+                  <button type="button" id="btnFocusReset" class="btn-secondary" data-i18n="btnResetTimer">Đặt lại</button>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 2: SCHEDULE / TIMETABLE -->
+        <!-- VIEW 2: SCHEDULE / ROUTINE -->
         <section id="view-schedule" class="view-section">
-          <div class="card" style="margin-bottom:16px;">
-            <h2 class="card-title" style="margin-bottom:12px;">
-              <i data-lucide="calendar-days" class="icon-svg" style="color:var(--accent)"></i>
-              <span data-i18n="scheduleTitle">Thời khóa biểu</span>
-            </h2>
+          <!-- STUDENT PANEL -->
+          <div id="studentSchedulePanel" style="display:none;">
+            <div class="card" style="margin-bottom:16px;">
+              <h2 class="card-title" style="margin-bottom:12px;">
+                <i data-lucide="calendar-days" class="icon-svg" style="color:var(--accent)"></i>
+                <span data-i18n="scheduleTitle">Thời khóa biểu</span>
+              </h2>
 
-            <div id="studentSchoolBox" style="display:none;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" data-i18n="askCpt">Bạn có phải học sinh Trường THPT Chuyên Nguyễn Trãi không?</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" id="btnCptYes" class="chip-btn" data-i18n="yesCpt">Có, tôi học Chuyên Nguyễn Trãi</button>
-                  <button type="button" id="btnCptNo" class="chip-btn" data-i18n="noCpt">Không, tôi nhập thủ công</button>
+              <div id="studentSchoolBox">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" data-i18n="askCpt">Bạn có phải học sinh Trường THPT Chuyên Nguyễn Trãi không?</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnCptYes" class="chip-btn" data-i18n="yesCpt">Có, tôi học Chuyên Nguyễn Trãi</button>
+                    <button type="button" id="btnCptNo" class="chip-btn" data-i18n="noCpt">Không, tôi nhập thủ công</button>
+                  </div>
+                </div>
+
+                <div id="cptClassSelectWrap" style="display:none; margin-top:16px; margin-bottom:0;" class="form-group">
+                  <label for="cptClassSelect" class="form-label" data-i18n="selectClassLabel">Chọn lớp của bạn (TKB Số 7 — áp dụng từ 07/12/2026)</label>
+                  <select id="cptClassSelect" class="form-select" style="max-width:260px;"></select>
                 </div>
               </div>
 
-              <div id="cptClassSelectWrap" style="display:none; margin-top:16px; margin-bottom:0;" class="form-group">
-                <label for="cptClassSelect" class="form-label" data-i18n="selectClassLabel">Chọn lớp của bạn (TKB Số 7 — áp dụng từ 07/12/2026)</label>
-                <select id="cptClassSelect" class="form-select" style="max-width:260px;"></select>
+              <div id="customScheduleEditor" class="manual-schedule-wrap with-divider" style="display:none;">
+                <div class="card-header-row">
+                  <div>
+                    <h3 class="card-title" style="font-size:0.98rem;" data-i18n="manualScheduleTitle">Thời khóa biểu tự nhập</h3>
+                    <p class="schedule-helper-text" data-i18n="customScheduleLabel">Chọn thứ và điền môn học / hoạt động cho từng tiết</p>
+                  </div>
+                  <div class="manual-schedule-actions">
+                    <button type="button" id="btnSyncManualDayReminders" class="btn-secondary">
+                      <i data-lucide="calendar-plus" class="icon-sm"></i>
+                      <span data-i18n="btnAddDayToReminders">Thêm lịch ngày này vào Hôm nay</span>
+                    </button>
+                    <button type="button" id="btnSaveCustomSchedule" class="btn-primary">
+                      <i data-lucide="check" class="icon-sm"></i>
+                      <span data-i18n="btnSaveSchedule">Lưu thời khóa biểu</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="manualDayTabs" class="day-tabs"></div>
+
+                <div class="table-scroll">
+                  <table class="tkb-table manual-tkb-table">
+                    <thead>
+                      <tr>
+                        <th style="width:110px;" data-i18n="colPeriod">Tiết</th>
+                        <th data-i18n="colSubject">Môn học / Hoạt động</th>
+                      </tr>
+                    </thead>
+                    <tbody id="manualTableBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
-            <div id="customScheduleEditor" class="manual-schedule-wrap" style="display:none;">
+            <div id="cptTimetableDisplay" class="card" style="display:none;">
               <div class="card-header-row">
                 <div>
-                  <h3 class="card-title" style="font-size:0.98rem;" data-i18n="manualScheduleTitle">Thời khóa biểu tự nhập</h3>
-                  <p class="schedule-helper-text" data-i18n="customScheduleLabel">Chọn thứ và điền môn học / hoạt động cho từng tiết</p>
+                  <h3 id="tkbClassHeading" class="card-title"></h3>
+                  <p class="schedule-helper-text" data-i18n="tkbSourceNote">Nguồn: Thời khóa biểu Số 7 (Chính thức) — THPT Chuyên Nguyễn Trãi (từ 07/12/2026)</p>
                 </div>
-                <div class="manual-schedule-actions">
-                  <button type="button" id="btnSyncManualDayReminders" class="btn-secondary">
-                    <i data-lucide="calendar-plus" class="icon-sm"></i>
-                    <span data-i18n="btnAddDayToReminders">Thêm lịch ngày này vào Hôm nay</span>
-                  </button>
-                  <button type="button" id="btnSaveCustomSchedule" class="btn-primary">
-                    <i data-lucide="check" class="icon-sm"></i>
-                    <span data-i18n="btnSaveSchedule">Lưu thời khóa biểu</span>
-                  </button>
-                </div>
+                <button type="button" id="btnSyncDayReminders" class="btn-secondary">
+                  <i data-lucide="calendar-plus" class="icon-sm"></i>
+                  <span data-i18n="btnAddDayToReminders">Thêm lịch ngày này vào Hôm nay</span>
+                </button>
               </div>
-
-              <div id="manualDayTabs" class="day-tabs"></div>
-
+              <div id="tkbDayTabs" class="day-tabs"></div>
               <div class="table-scroll">
-                <table class="tkb-table manual-tkb-table">
+                <table class="tkb-table">
                   <thead>
                     <tr>
                       <th style="width:110px;" data-i18n="colPeriod">Tiết</th>
                       <th data-i18n="colSubject">Môn học / Hoạt động</th>
                     </tr>
                   </thead>
-                  <tbody id="manualTableBody"></tbody>
+                  <tbody id="tkbTableBody"></tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <div id="cptTimetableDisplay" class="card" style="display:none;">
+          <!-- NON-STUDENT LIST ROUTINE PANEL -->
+          <div id="listSchedulePanel" class="card" style="display:none;">
             <div class="card-header-row">
               <div>
-                <h3 id="tkbClassHeading" class="card-title"></h3>
-                <p class="schedule-helper-text" data-i18n="tkbSourceNote">Nguồn: Thời khóa biểu Số 7 (Chính thức) — THPT Chuyên Nguyễn Trãi (từ 07/12/2026)</p>
+                <h2 class="card-title">
+                  <i data-lucide="list-todo" class="icon-svg" style="color:var(--accent)"></i>
+                  <span data-i18n="routineListTitle">Thời gian biểu cá nhân (dạng danh sách)</span>
+                </h2>
+                <p class="schedule-helper-text" data-i18n="routineListSub">Thêm các hoạt động theo khung giờ cụ thể (Từ – Đến) và đồng bộ sang Lịch nhắc hôm nay.</p>
               </div>
-              <button type="button" id="btnSyncDayReminders" class="btn-secondary">
+              <button type="button" id="btnSyncListSchedule" class="btn-primary">
                 <i data-lucide="calendar-plus" class="icon-sm"></i>
-                <span data-i18n="btnAddDayToReminders">Thêm lịch ngày này vào Hôm nay</span>
+                <span data-i18n="btnSyncRoutineToday">Đồng bộ ngày này vào Hôm nay</span>
               </button>
             </div>
-            <div id="tkbDayTabs" class="day-tabs"></div>
-            <div class="table-scroll">
-              <table class="tkb-table">
-                <thead>
-                  <tr>
-                    <th style="width:110px;" data-i18n="colPeriod">Tiết</th>
-                    <th data-i18n="colSubject">Môn học / Hoạt động</th>
-                  </tr>
-                </thead>
-                <tbody id="tkbTableBody"></tbody>
-              </table>
-            </div>
+
+            <div id="routineDayTabs" class="day-tabs"></div>
+
+            <form id="routineForm" class="routine-form-grid">
+              <div>
+                <label for="routineStartInput" class="form-label" data-i18n="lblFromTime">Từ giờ</label>
+                <input id="routineStartInput" type="time" class="form-input" value="07:30" required />
+              </div>
+              <div>
+                <label for="routineEndInput" class="form-label" data-i18n="lblToTime">Đến giờ</label>
+                <input id="routineEndInput" type="time" class="form-input" value="08:15" required />
+              </div>
+              <div>
+                <label for="routineActivityInput" class="form-label" data-i18n="lblActivityName">Tên hoạt động</label>
+                <input id="routineActivityInput" type="text" class="form-input" required placeholder="VD: Đi bộ buổi sáng / Họp nhóm..." />
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="submit" id="btnSaveRoutineItem" class="btn-primary" data-i18n="btnAddActivity">Thêm hoạt động</button>
+                <button type="button" id="btnCancelRoutineEdit" class="btn-secondary" style="display:none;" data-i18n="btnCancel">Hủy</button>
+              </div>
+            </form>
+
+            <div id="routineListContainer" class="routine-list"></div>
           </div>
         </section>
 
         <!-- VIEW 3: ADD REMINDER -->
         <section id="view-add" class="view-section">
-          <div class="card" style="max-width:680px;">
+          <div class="card" style="max-width:700px;">
             <h2 class="card-title" style="margin-bottom:14px;">
               <i data-lucide="plus-circle" class="icon-svg" style="color:var(--accent)"></i>
               <span data-i18n="addFormTitle">Tạo lịch nhắc mới</span>
@@ -1588,7 +2263,7 @@
                     <option value="habit" data-i18n="catHabit">Thói quen sinh hoạt</option>
                     <option value="medication" data-i18n="catMed">Thuốc &amp; Bổ sung</option>
                     <option value="sleep" data-i18n="catSleep">Giấc ngủ</option>
-                    <option value="study" data-i18n="catStudy">Học tập &amp; Thời khóa biểu</option>
+                    <option value="study" data-i18n="catStudy">Học tập &amp; Công việc</option>
                   </select>
                 </div>
 
@@ -1614,34 +2289,62 @@
           </div>
         </section>
 
-        <!-- VIEW 4: TRENDS & ALERTS -->
+        <!-- VIEW 4: TRENDS, ALERTS & BACKUP -->
         <section id="view-trends" class="view-section">
           <div class="card" style="margin-bottom:16px;">
             <div class="card-header-row">
               <h2 class="card-title">
                 <i data-lucide="trending-up" class="icon-svg" style="color:var(--accent)"></i>
-                <span data-i18n="trendsChartTitle">Xu hướng giấc ngủ &amp; hoàn thành lịch nhắc (7 ngày)</span>
+                <span data-i18n="trendsChartTitle">Xu hướng giấc ngủ &amp; năng lượng (7 ngày)</span>
               </h2>
-              <span class="badge badge-teal" id="loggedDaysBadge">0 / 7 ngày có nhật ký</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="badge badge-mint" id="trendsStreakBadge">0 ngày liên tiếp</span>
+                <span class="badge badge-accent" id="loggedDaysBadge">0 / 7 ngày có nhật ký</span>
+              </div>
             </div>
             <div class="chart-box">
               <canvas id="trendsChart"></canvas>
             </div>
           </div>
 
-          <div class="card">
+          <div class="card" style="margin-bottom:16px;">
             <h2 class="card-title" style="margin-bottom:10px;">
               <i data-lucide="activity" class="icon-svg" style="color:var(--accent)"></i>
-              <span data-i18n="allAlertsTitle">Phân tích chuỗi &amp; cảnh báo</span>
+              <span data-i18n="allAlertsTitle">Phân tích chuỗi, Burnout Radar &amp; cảnh báo</span>
             </h2>
             <div id="trendsAlertsList"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:8px;">
+              <i data-lucide="hard-drive-download" class="icon-svg" style="color:var(--accent)"></i>
+              <span data-i18n="backupTitle">Sao lưu dữ liệu &amp; Xuất lịch (.ics)</span>
+            </h2>
+            <p class="schedule-helper-text" style="margin-bottom:14px;" data-i18n="backupSub">
+              Xuất hoặc khôi phục toàn bộ dữ liệu CareNote dưới dạng tệp JSON, hoặc xuất lịch nhắc hôm nay sang định dạng .ics để nhập vào Google/Apple Calendar.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button type="button" id="btnExportJson" class="btn-secondary">
+                <i data-lucide="download" class="icon-sm"></i>
+                <span data-i18n="btnExportJson">Xuất dữ liệu JSON</span>
+              </button>
+              <label for="importJsonInput" class="btn-secondary" style="cursor:pointer;">
+                <i data-lucide="upload" class="icon-sm"></i>
+                <span data-i18n="btnImportJson">Nhập dữ liệu JSON</span>
+              </label>
+              <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+              <button type="button" id="btnExportIcs" class="btn-primary">
+                <i data-lucide="calendar-check" class="icon-sm"></i>
+                <span data-i18n="btnExportIcs">Xuất lịch .ics</span>
+              </button>
+            </div>
           </div>
         </section>
       </main>
     </div>
   </div>
 
-  <!-- Bottom Navigation for narrow/mobile viewports -->
+  <!-- Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Bottom navigation">
     <button type="button" class="bottom-nav-btn active" data-view="dashboard">
       <i data-lucide="layout-dashboard" class="icon-sm"></i>
@@ -1649,7 +2352,7 @@
     </button>
     <button type="button" class="bottom-nav-btn" data-view="schedule">
       <i data-lucide="calendar-days" class="icon-sm"></i>
-      <span data-i18n="navSchedule">TKB</span>
+      <span id="bottomScheduleLabel" data-i18n="navScheduleShort">Lịch</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-view="add">
       <i data-lucide="plus-circle" class="icon-sm"></i>
@@ -1657,7 +2360,7 @@
     </button>
     <button type="button" class="bottom-nav-btn" data-view="trends">
       <i data-lucide="trending-up" class="icon-sm"></i>
-      <span data-i18n="navTrends">Xu hướng</span>
+      <span data-i18n="navTrendsShort">Xu hướng</span>
     </button>
   </nav>
 
@@ -1666,9 +2369,9 @@
 
     const I18N = {
       vi: {
-        docTitle: "CareNote — Nhắc lịch & Theo dõi thói quen sức khỏe",
+        docTitle: "CareNote — Trợ lý nhắc lịch & Chăm sóc sức khỏe thông minh",
         onbTitle: "Thiết lập hồ sơ CareNote lần đầu",
-        onbSub: "Nhập thông tin cơ bản để cá nhân hóa lịch nhắc thói quen và thời khóa biểu phù hợp với bạn.",
+        onbSub: "Nhập thông tin cơ bản để cá nhân hóa lịch nhắc, thời khóa biểu hoặc thời gian biểu phù hợp với bạn.",
         lblName: "Họ và tên",
         phName: "Ví dụ: Khánh Nguyễn",
         lblRole: "Vai trò của bạn",
@@ -1684,17 +2387,25 @@
         defWaterShort: "Uống đủ 1,5L nước mỗi ngày (+250ml/lần)",
         defSleepShort: "Ngừng dùng màn hình và chuẩn bị đi ngủ",
         btnStartCareNote: "Bắt đầu sử dụng CareNote",
-        brandTag: "Nhắc lịch & Thói quen",
+        brandTag: "Trợ lý sức khỏe & lịch nhắc",
         navDashboard: "Hôm nay",
         navSchedule: "Thời khóa biểu",
+        navRoutine: "Thời gian biểu",
+        navScheduleShort: "TKB",
+        navRoutineShort: "Lịch",
         navAdd: "Thêm lịch nhắc",
-        navTrends: "Xu hướng & Cảnh báo",
-        topSubDefault: "Theo dõi thói quen hằng ngày & trạng thái cá nhân",
+        navTrends: "Xu hướng & Sao lưu",
+        navTrendsShort: "Xu hướng",
+        topSubDefault: "Theo dõi thói quen, tâm trạng & trợ lý nhắc lịch thông minh",
         topSubSchedule: "Quản lý thời khóa biểu học tập & đồng bộ nhắc nhở",
+        topSubRoutine: "Quản lý thời gian biểu theo khung giờ & đồng bộ hôm nay",
         topSubAdd: "Tạo lịch nhắc cá nhân hóa theo khung giờ",
-        topSubTrends: "Biểu đồ 7 ngày và phát hiện chuỗi bất thường",
+        topSubTrends: "Biểu đồ 7 ngày, Burnout Radar, sao lưu JSON & xuất .ics",
         btnEditProfile: "Sửa hồ sơ",
         btnResetData: "Đặt lại dữ liệu",
+        resetModalTitle: "Đặt lại dữ liệu CareNote?",
+        resetConfirm: "Xóa toàn bộ hồ sơ, lịch nhắc, thời gian biểu và nhật ký để thiết lập lại từ đầu?",
+        btnConfirmReset: "Xác nhận đặt lại",
         btnNewReminder: "Tạo lịch nhắc",
         kpiCompletion: "Hoàn thành hôm nay",
         kpiWater: "Lượng nước hôm nay",
@@ -1707,11 +2418,11 @@
         checkinTitle: "Nhật ký giấc ngủ & trạng thái",
         lblSleepHours: "Số giờ ngủ",
         hoursUnit: "giờ",
-        lblEnergy: "Mức năng lượng (1–5)",
+        lblEnergy: "Mức năng lượng / Tâm trạng (1–5)",
         lblNote: "Ghi chú ngắn",
         phNote: "Ví dụ: Hơi mỏi mắt cuối buổi...",
         btnSaveCheckin: "Lưu nhật ký hôm nay",
-        alertsCardTitle: "Cảnh báo sớm",
+        alertsCardTitle: "Nhắc nhở theo tâm trạng & Cảnh báo",
         scheduleTitle: "Thời khóa biểu",
         askCpt: "Bạn có phải học sinh Trường THPT Chuyên Nguyễn Trãi không?",
         yesCpt: "Có, tôi học Chuyên Nguyễn Trãi",
@@ -1728,6 +2439,22 @@
         manualScheduleSourceDesc: "Thời khóa biểu tự nhập",
         noManualPeriodsMsg: "Chưa có môn học hoặc hoạt động nào được nhập cho {day}.",
         addedManualScheduleMsg: "Đã thêm lịch {day} vào Lịch nhắc hôm nay!",
+        routineListTitle: "Thời gian biểu cá nhân (dạng danh sách)",
+        routineListSub: "Thêm các hoạt động theo khung giờ cụ thể (Từ – Đến) và đồng bộ sang Lịch nhắc hôm nay.",
+        btnSyncRoutineToday: "Đồng bộ ngày này vào Hôm nay",
+        lblFromTime: "Từ giờ",
+        lblToTime: "Đến giờ",
+        lblActivityName: "Tên hoạt động",
+        phActivityName: "VD: Đi bộ buổi sáng / Họp giao ban...",
+        btnAddActivity: "Thêm hoạt động",
+        btnUpdateActivity: "Cập nhật",
+        btnEdit: "Sửa",
+        emptyRoutineDay: "Chưa có hoạt động nào cho ngày này. Hãy thêm khung giờ ở phía trên.",
+        routineTimeInvalid: "Giờ kết thúc nên sau hoặc khác giờ bắt đầu.",
+        routineSavedMsg: "Đã lưu hoạt động vào thời gian biểu.",
+        routineDeletedMsg: "Đã xóa hoạt động khỏi thời gian biểu.",
+        noRoutineDayMsg: "Chưa có hoạt động nào trong ngày này để đồng bộ.",
+        syncedRoutineMsg: "Đã đồng bộ {n} hoạt động ({day}) sang Lịch nhắc hôm nay!",
         addFormTitle: "Tạo lịch nhắc mới",
         lblRemTitle: "Tên lịch nhắc",
         phRemTitle: "Ví dụ: Giãn cơ cổ vai sau khi ngồi học",
@@ -1735,14 +2462,14 @@
         catHabit: "Thói quen sinh hoạt",
         catMed: "Thuốc & Bổ sung",
         catSleep: "Giấc ngủ",
-        catStudy: "Học tập & Thời khóa biểu",
+        catStudy: "Học tập & Công việc",
         lblRemTime: "Khung giờ",
         lblRemDesc: "Mô tả / Hướng dẫn ngắn",
         phRemDesc: "Ghi chú thêm nếu cần...",
         btnCreateReminder: "Lưu lịch nhắc",
         btnCancel: "Hủy",
-        trendsChartTitle: "Xu hướng giấc ngủ & hoàn thành lịch nhắc (7 ngày)",
-        allAlertsTitle: "Phân tích chuỗi & cảnh báo",
+        trendsChartTitle: "Xu hướng giấc ngủ & năng lượng (7 ngày)",
+        allAlertsTitle: "Phân tích chuỗi, Burnout Radar & cảnh báo",
         defEyeTitle: "Nghỉ mắt 5 phút theo quy tắc 20-20-20",
         defEyeDesc: "Nhìn xa khoảng 6m (20 feet) và thả lỏng mắt để giảm mỏi màn hình.",
         defWaterTitle: "Uống đủ 1,5L nước",
@@ -1754,23 +2481,84 @@
         btnUndo: "Hoàn tác",
         btnDelete: "Xóa",
         noRemindersMatch: "Không có lịch nhắc nào trong bộ lọc này.",
-        noLogsYet: "Chưa có dữ liệu nhật ký. Hãy lưu nhật ký giấc ngủ & trạng thái ở bảng bên cạnh để bắt đầu theo dõi xu hướng.",
+        noLogsYet: "Chưa có nhật ký hôm nay. Hãy kéo thanh giờ ngủ & chọn mức năng lượng để nhận gợi ý phù hợp thể trạng.",
         alertShortSleep: "Cảnh báo ngủ ít: Ghi nhận ngủ dưới 6.5 giờ trong {n} ngày liên tiếp.",
-        alertLowEnergy: "Cảnh báo năng lượng thấp: Mức năng lượng ở mức thấp (≤ 2/5) trong {n} ngày.",
-        alertAllGood: "Các chỉ số ghi nhận đang ổn định. Tiếp tục duy trì thói quen đều đặn.",
+        alertLowEnergy: "Cảnh báo năng lượng thấp: Mức năng lượng ở mức thấp (≤ 2/5) trong {n} ngày liên tiếp.",
+        alertBurnout: "Burnout Radar: Bạn có dấu hiệu quá tải (thiếu ngủ/mệt mỏi kèm nhiều việc tồn đọng). Hãy ưu tiên nghỉ ngơi và giảm tải việc chưa gấp.",
+        alertAllGood: "Các chỉ số ghi nhận đang ổn định. Tiếp tục duy trì nhịp sinh hoạt đều đặn!",
+        moodLowTitle: "Thể trạng đang mệt / năng lượng thấp — Gợi ý hồi phục ngay:",
+        moodLowTips: "Nghỉ mắt 20-20-20, uống 250ml nước, giãn cơ cổ vai 3 phút, hoãn việc chưa gấp và ưu tiên đi ngủ sớm trước 22:30.",
+        moodMidTitle: "Thể trạng ở mức vừa — Giữ nhịp cân bằng:",
+        moodMidTips: "Chia nhỏ công việc thành phiên 25 phút, uống nước đều và đứng dậy vươn vai giữa giờ.",
+        moodHighTitle: "Năng lượng cao & giấc ngủ tốt — Khung giờ vàng hiệu suất:",
+        moodHighTips: "Đây là lúc lý tưởng để tập trung vào việc quan trọng nhất hoặc ôn phần kiến thức khó!",
+        btnQuickEye: "Nghỉ mắt 20s",
+        btnQuickWater: "+250ml ngay",
+        btnQuickStretch: "Thêm nhắc giãn cơ",
+        btnQuickSleepEarly: "Nhắc ngủ sớm 22:00",
+        btnQuickFocus: "Bắt đầu tập trung 25m",
         daysLoggedSuffix: "/ 7 ngày có nhật ký",
-        dayNames: { "2": "Thứ 2", "3": "Thứ 3", "4": "Thứ 4", "5": "Thứ 5", "6": "Thứ 6", "7": "Thứ 7" },
+        dayNames: { "daily": "Mỗi ngày", "2": "Thứ 2", "3": "Thứ 3", "4": "Thứ 4", "5": "Thứ 5", "6": "Thứ 6", "7": "Thứ 7" },
         periodLabel: "Tiết",
         emptyPeriod: "Trống tiết",
         addedScheduleMsg: "Đã thêm các môn của {day} ({cls}) vào Lịch nhắc hôm nay!",
-        savedCheckinMsg: "Đã lưu nhật ký hôm nay.",
+        savedCheckinMsg: "Đã lưu nhật ký giấc ngủ & trạng thái hôm nay.",
         savedScheduleMsg: "Đã lưu thời khóa biểu.",
-        resetConfirm: "Xóa toàn bộ hồ sơ, lịch nhắc và nhật ký để thiết lập lại từ đầu?"
+        savedReminderMsg: "Đã tạo lịch nhắc mới.",
+        resetDoneMsg: "Đã đặt lại toàn bộ dữ liệu.",
+        themeLight: "Sáng",
+        themeDark: "Tối",
+        notifyOn: "Thông báo: Bật",
+        notifyOff: "Bật thông báo",
+        notifyBlocked: "Thông báo: Bị chặn",
+        notifyGrantedToast: "Đã bật thông báo trình duyệt CareNote.",
+        notifyDeniedToast: "Trình duyệt chưa cấp quyền thông báo; CareNote sẽ nhắc trực tiếp trên màn hình.",
+        notifyUnsupportedToast: "Trình duyệt không hỗ trợ Web Notification; dùng nhắc trực tiếp trong ứng dụng.",
+        dueBannerTag: "ĐẾN GIỜ NHẮC NHỞ",
+        btnSnooze10: "Hoãn 10 phút",
+        snoozedMsg: "Đã hoãn \"{title}\" thêm 10 phút.",
+        btnTestNotify: "Thử nhắc ngay",
+        briefMorning: "Đầu ngày",
+        briefEvening: "Cuối ngày",
+        btnCarryOver: "Chuyển việc chưa xong sang ngày mai",
+        btnJumpFocus: "Tới bộ đếm tập trung",
+        carryOverDone: "Đã chuyển {n} đầu việc chưa xong sang lịch sáng mai (08:00).",
+        carryOverNone: "Tuyệt vời! Không còn việc chưa xong nào cần chuyển.",
+        assistantTitle: "Trợ lý nhập nhanh & giọng nói",
+        assistantBadge: "Thông minh",
+        phAssistant: "VD: Nhắc ôn Toán lúc 20:30 · Ngủ 6 tiếng, năng lượng 2 · Uống 250ml",
+        btnVoice: "Nói",
+        btnSendAssistant: "Thực hiện",
+        sample1: "Nhắc ôn Toán lúc 20:30",
+        sample2: "Ngủ 5.5 tiếng, năng lượng 2",
+        sample3: "Uống 250ml",
+        voiceUnsupported: "Trình duyệt hiện tại chưa hỗ trợ Web Speech API. Bạn hãy gõ câu lệnh trực tiếp nhé.",
+        voiceListening: "Đang nghe... hãy nói câu lệnh của bạn.",
+        voiceError: "Không nhận được giọng nói rõ ràng. Vui lòng thử lại hoặc gõ trực tiếp.",
+        focusTitle: "Tập trung & Nghỉ mắt 20-20-20",
+        eye20Chip: "Nghỉ mắt 20s",
+        btnStart: "Bắt đầu",
+        btnPause: "Tạm dừng",
+        btnResetTimer: "Đặt lại",
+        timerFocusDone: "Hoàn thành phiên tập trung! Hãy cho mắt nghỉ 20 giây theo quy tắc 20-20-20.",
+        timerEyeDone: "Xong 20 giây nghỉ mắt 20-20-20! Mắt đã thư giãn hơn rồi.",
+        backupTitle: "Sao lưu dữ liệu & Xuất lịch (.ics)",
+        backupSub: "Xuất hoặc khôi phục toàn bộ dữ liệu CareNote dưới dạng tệp JSON, hoặc xuất lịch nhắc hôm nay sang định dạng .ics để nhập vào Google/Apple Calendar.",
+        btnExportJson: "Xuất dữ liệu JSON",
+        btnImportJson: "Nhập dữ liệu JSON",
+        btnExportIcs: "Xuất lịch .ics",
+        exportJsonMsg: "Đã tải xuống bản sao lưu JSON.",
+        importJsonOk: "Đã khôi phục dữ liệu từ tệp JSON thành công!",
+        importJsonErr: "Tệp JSON không hợp lệ hoặc bị hỏng.",
+        exportIcsMsg: "Đã xuất tệp lịch .ics.",
+        streakUnit: "ngày liên tiếp",
+        weatherFallbackText: "26°C · Dịu mát (Ngoại tuyến)",
+        weatherFallbackTip: "Giữ ẩm mắt & uống nước đều"
       },
       en: {
-        docTitle: "CareNote — Habit Reminders & Wellness Tracker",
+        docTitle: "CareNote — Smart Habit & Wellness Assistant",
         onbTitle: "First-Time CareNote Profile Setup",
-        onbSub: "Enter basic details to personalize daily habit reminders and your class schedule.",
+        onbSub: "Enter basic details to personalize smart reminders, class timetables, or daily routines.",
         lblName: "Full name",
         phName: "Example: Khanh Nguyen",
         lblRole: "Your role",
@@ -1786,50 +2574,74 @@
         defWaterShort: "Drink 1.5L of water daily (+250ml per tap)",
         defSleepShort: "Stop screen time and prepare for sleep",
         btnStartCareNote: "Start using CareNote",
-        brandTag: "Reminders & Habits",
+        brandTag: "Smart Wellness & Schedule",
         navDashboard: "Today",
-        navSchedule: "Schedule",
+        navSchedule: "Timetable",
+        navRoutine: "Daily Routine",
+        navScheduleShort: "Timetable",
+        navRoutineShort: "Routine",
         navAdd: "Add Reminder",
-        navTrends: "Trends & Alerts",
-        topSubDefault: "Track daily habits & personal state",
-        topSubSchedule: "Manage class schedule & sync daily reminders",
+        navTrends: "Trends & Backup",
+        navTrendsShort: "Trends",
+        topSubDefault: "Daily habits, mood-aware guidance & smart assistant",
+        topSubSchedule: "Manage class timetable & sync daily reminders",
+        topSubRoutine: "Manage timed daily activities & sync to Today",
         topSubAdd: "Create a custom scheduled reminder",
-        topSubTrends: "7-day charts and streak alerts",
+        topSubTrends: "7-day charts, Burnout Radar, JSON backup & .ics export",
         btnEditProfile: "Edit profile",
         btnResetData: "Reset data",
+        resetModalTitle: "Reset all CareNote data?",
+        resetConfirm: "Clear all profile data, reminders, routines, and logs and start fresh?",
+        btnConfirmReset: "Confirm reset",
         btnNewReminder: "New reminder",
         kpiCompletion: "Completed today",
         kpiWater: "Water intake today",
         kpiSleep: "Logged sleep",
-        kpiAlerts: "Trend alerts",
+        kpiAlerts: "Alerts & Streak",
         todayRemindersTitle: "Today's reminders",
         filterAll: "All",
         filterPending: "Pending",
         filterDone: "Completed",
-        checkinTitle: "Sleep & state check-in",
+        checkinTitle: "Sleep & mood check-in",
         lblSleepHours: "Sleep hours",
         hoursUnit: "hrs",
-        lblEnergy: "Energy level (1–5)",
+        lblEnergy: "Energy / Mood level (1–5)",
         lblNote: "Short note",
         phNote: "Example: Slight eye strain in the afternoon...",
         btnSaveCheckin: "Save today's check-in",
-        alertsCardTitle: "Early alerts",
-        scheduleTitle: "Schedule",
+        alertsCardTitle: "Mood-Aware Guidance & Alerts",
+        scheduleTitle: "Timetable",
         askCpt: "Are you a student at Nguyen Trai High School for the Gifted?",
         yesCpt: "Yes, I study at Nguyen Trai High School",
         noCpt: "No, I will enter it manually",
         selectClassLabel: "Select your class (Schedule #7 — effective Dec 7, 2026)",
-        manualScheduleTitle: "Manual schedule",
+        manualScheduleTitle: "Manual timetable",
         customScheduleLabel: "Select a day and fill in each period's subject or activity",
         manualPeriodPlaceholder: "Enter subject or activity...",
-        btnSaveSchedule: "Save schedule",
+        btnSaveSchedule: "Save timetable",
         tkbSourceNote: "Source: Official Schedule #7 — Nguyen Trai High School for the Gifted (from Dec 7, 2026)",
         btnAddDayToReminders: "Add this day's classes to Today",
         colPeriod: "Period",
         colSubject: "Subject / Activity",
-        manualScheduleSourceDesc: "Manual personal schedule",
+        manualScheduleSourceDesc: "Manual personal timetable",
         noManualPeriodsMsg: "No subjects or activities entered for {day} yet.",
-        addedManualScheduleMsg: "Added {day}'s schedule to Today's reminders!",
+        addedManualScheduleMsg: "Added {day}'s timetable to Today's reminders!",
+        routineListTitle: "Personal Daily Routine (List)",
+        routineListSub: "Add activities with specific time ranges (From – To) and sync them to Today's reminders.",
+        btnSyncRoutineToday: "Sync this day to Today",
+        lblFromTime: "From",
+        lblToTime: "To",
+        lblActivityName: "Activity name",
+        phActivityName: "Example: Morning walk / Team standup...",
+        btnAddActivity: "Add activity",
+        btnUpdateActivity: "Update",
+        btnEdit: "Edit",
+        emptyRoutineDay: "No activities for this day yet. Add a time slot above.",
+        routineTimeInvalid: "End time should differ from or follow start time.",
+        routineSavedMsg: "Saved activity to your daily routine.",
+        routineDeletedMsg: "Removed activity from your daily routine.",
+        noRoutineDayMsg: "No activities in this day to sync.",
+        syncedRoutineMsg: "Synced {n} activity item(s) ({day}) to Today's reminders!",
         addFormTitle: "Add new reminder",
         lblRemTitle: "Reminder title",
         phRemTitle: "Example: Neck & shoulder stretch after study",
@@ -1837,14 +2649,14 @@
         catHabit: "Daily habit",
         catMed: "Medication & Supplements",
         catSleep: "Sleep",
-        catStudy: "Study & Schedule",
+        catStudy: "Study & Work",
         lblRemTime: "Time",
         lblRemDesc: "Description / Guidance",
         phRemDesc: "Optional notes...",
         btnCreateReminder: "Save reminder",
         btnCancel: "Cancel",
-        trendsChartTitle: "Sleep & reminder completion trend (7 days)",
-        allAlertsTitle: "Streak analysis & alerts",
+        trendsChartTitle: "Sleep & energy trend (7 days)",
+        allAlertsTitle: "Streak analysis, Burnout Radar & alerts",
         defEyeTitle: "5-minute eye break using the 20-20-20 rule",
         defEyeDesc: "Look ~20 feet (6m) away and relax your eyes to ease screen fatigue.",
         defWaterTitle: "Drink 1.5L of water",
@@ -1856,24 +2668,99 @@
         btnUndo: "Undo",
         btnDelete: "Delete",
         noRemindersMatch: "No reminders match this filter.",
-        noLogsYet: "No check-in logs yet. Save a sleep & state check-in to start tracking 7-day trends.",
+        noLogsYet: "No check-in logged yet. Adjust sleep hours & mood to receive personalized guidance.",
         alertShortSleep: "Short sleep alert: Logged under 6.5 hours for {n} consecutive day(s).",
-        alertLowEnergy: "Low energy alert: Energy level at or below 2/5 for {n} day(s).",
-        alertAllGood: "Recorded metrics look steady. Keep up consistent daily habits.",
+        alertLowEnergy: "Low energy alert: Energy level at or below 2/5 for {n} consecutive day(s).",
+        alertBurnout: "Burnout Radar: Signs of overload (low sleep/energy with pending tasks). Prioritize rest and defer non-urgent items.",
+        alertAllGood: "Recorded metrics look steady. Keep up your consistent daily routine!",
+        moodLowTitle: "Low energy / tired state — Recovery suggestions:",
+        moodLowTips: "Take a 20-20-20 eye break, drink 250ml of water, stretch shoulders for 3 minutes, defer non-urgent tasks, and sleep before 22:30.",
+        moodMidTitle: "Balanced state — Keep a steady pace:",
+        moodMidTips: "Break work into 25-minute blocks, sip water regularly, and stand up to stretch between tasks.",
+        moodHighTitle: "High energy & rested — Peak focus window:",
+        moodHighTips: "Great time to tackle your highest-priority task or challenging study material!",
+        btnQuickEye: "20s eye break",
+        btnQuickWater: "+250ml now",
+        btnQuickStretch: "Add stretch reminder",
+        btnQuickSleepEarly: "Early sleep 22:00",
+        btnQuickFocus: "Start 25m focus",
         daysLoggedSuffix: "/ 7 days logged",
-        dayNames: { "2": "Monday", "3": "Tuesday", "4": "Wednesday", "5": "Thursday", "6": "Friday", "7": "Saturday" },
+        dayNames: { "daily": "Daily", "2": "Monday", "3": "Tuesday", "4": "Wednesday", "5": "Thursday", "6": "Friday", "7": "Saturday" },
         periodLabel: "Period",
         emptyPeriod: "Free period",
         addedScheduleMsg: "Added {day} classes ({cls}) to Today's reminders!",
-        savedCheckinMsg: "Today's check-in saved.",
-        savedScheduleMsg: "Schedule saved.",
-        resetConfirm: "Clear all profile data, reminders, and logs and start fresh?"
+        savedCheckinMsg: "Today's sleep & mood check-in saved.",
+        savedScheduleMsg: "Timetable saved.",
+        savedReminderMsg: "New reminder created.",
+        resetDoneMsg: "All CareNote data has been reset.",
+        themeLight: "Light",
+        themeDark: "Dark",
+        notifyOn: "Alerts: On",
+        notifyOff: "Enable Alerts",
+        notifyBlocked: "Alerts: Blocked",
+        notifyGrantedToast: "Browser notifications enabled for CareNote.",
+        notifyDeniedToast: "Browser notifications denied; CareNote will alert inside the app.",
+        notifyUnsupportedToast: "Web Notification API is unavailable; using in-app smart alerts.",
+        dueBannerTag: "REMINDER DUE NOW",
+        btnSnooze10: "Snooze 10m",
+        snoozedMsg: "Snoozed \"{title}\" for 10 minutes.",
+        btnTestNotify: "Test alert",
+        briefMorning: "Morning",
+        briefEvening: "Evening",
+        btnCarryOver: "Move pending tasks to tomorrow",
+        btnJumpFocus: "Jump to Focus Timer",
+        carryOverDone: "Moved {n} pending task(s) to tomorrow morning (08:00).",
+        carryOverNone: "Great job! No pending tasks left to carry over.",
+        assistantTitle: "Smart Quick Entry & Voice Assistant",
+        assistantBadge: "Smart NLU",
+        phAssistant: "E.g.: Remind me to study Math at 20:30 · Slept 6 hrs, energy 2 · Drink 250ml",
+        btnVoice: "Voice",
+        btnSendAssistant: "Apply",
+        sample1: "Remind me to study Math at 20:30",
+        sample2: "Slept 5.5 hours, energy 2",
+        sample3: "Drink 250ml",
+        voiceUnsupported: "Web Speech API is not supported in this browser. Please type your command.",
+        voiceListening: "Listening... please speak your command.",
+        voiceError: "Could not capture clear speech. Please try again or type directly.",
+        focusTitle: "Focus & 20-20-20 Eye Break",
+        eye20Chip: "20s Eye Break",
+        btnStart: "Start",
+        btnPause: "Pause",
+        btnResetTimer: "Reset",
+        timerFocusDone: "Focus session complete! Take a 20-second 20-20-20 eye break.",
+        timerEyeDone: "20-second 20-20-20 eye break complete! Your eyes are refreshed.",
+        backupTitle: "Data Backup & Calendar Export (.ics)",
+        backupSub: "Export or restore all CareNote data as JSON, or export Today's reminders to an .ics file for Google/Apple Calendar.",
+        btnExportJson: "Export JSON",
+        btnImportJson: "Import JSON",
+        btnExportIcs: "Export .ics",
+        exportJsonMsg: "Downloaded CareNote JSON backup.",
+        importJsonOk: "Successfully restored CareNote data from JSON!",
+        importJsonErr: "Invalid or corrupted JSON backup file.",
+        exportIcsMsg: "Exported .ics calendar file.",
+        streakUnit: "day streak",
+        weatherFallbackText: "26°C · Pleasant (Offline)",
+        weatherFallbackTip: "Rest eyes & stay hydrated"
       }
     };
 
-    const STORAGE_KEY = "carenote_v2_state";
+    const STORAGE_KEY = "carenote_v3_state";
+    const LEGACY_STORAGE_KEY = "carenote_v2_state";
+    const THEME_STORAGE_KEY = "carenote_theme";
     const DAY_KEYS = ["2", "3", "4", "5", "6", "7"];
+    const ROUTINE_DAY_KEYS = ["daily", "2", "3", "4", "5", "6", "7"];
     const PERIOD_COUNT = 5;
+
+    function detectInitialTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === "light" || saved === "dark") return saved;
+        if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          return "dark";
+        }
+      } catch (e) {}
+      return "light";
+    }
 
     function createDefaultManualGrid() {
       const grid = {};
@@ -1896,16 +2783,42 @@
       return base;
     }
 
+    function createDefaultListSchedule() {
+      const obj = {};
+      ROUTINE_DAY_KEYS.forEach((d) => {
+        obj[d] = [];
+      });
+      return obj;
+    }
+
+    function normalizeListSchedule(ls) {
+      const base = createDefaultListSchedule();
+      if (!ls || typeof ls !== "object") return base;
+      ROUTINE_DAY_KEYS.forEach((d) => {
+        if (Array.isArray(ls[d])) {
+          base[d] = ls[d]
+            .filter((item) => item && typeof item.title === "string")
+            .map((item, idx) => ({
+              id: typeof item.id === "string" ? item.id : `rt-${d}-${idx}-${Date.now()}`,
+              start: typeof item.start === "string" ? item.start : "08:00",
+              end: typeof item.end === "string" ? item.end : "09:00",
+              title: item.title
+            }));
+        }
+      });
+      return base;
+    }
+
     function getDefaultReminders(lang) {
-      const t = I18N[lang] || I18N.vi;
+      const dict = I18N[lang] || I18N.vi;
       return [
         {
           id: "def-eye-202020",
           kind: "eye",
           titleKey: "defEyeTitle",
           descKey: "defEyeDesc",
-          title: t.defEyeTitle,
-          desc: t.defEyeDesc,
+          title: dict.defEyeTitle,
+          desc: dict.defEyeDesc,
           category: "habit",
           time: "14:00",
           done: false,
@@ -1916,8 +2829,8 @@
           kind: "water",
           titleKey: "defWaterTitle",
           descKey: "defWaterDesc",
-          title: t.defWaterTitle,
-          desc: t.defWaterDesc,
+          title: dict.defWaterTitle,
+          desc: dict.defWaterDesc,
           category: "habit",
           time: "16:30",
           waterMl: 0,
@@ -1930,8 +2843,8 @@
           kind: "sleep",
           titleKey: "defSleepTitle",
           descKey: "defSleepDesc",
-          title: t.defSleepTitle,
-          desc: t.defSleepDesc,
+          title: dict.defSleepTitle,
+          desc: dict.defSleepDesc,
           category: "sleep",
           time: "22:30",
           done: false,
@@ -1943,6 +2856,7 @@
     function createFreshState() {
       return {
         lang: "vi",
+        theme: detectInitialTheme(),
         onboarded: false,
         profile: {
           name: "",
@@ -1955,7 +2869,9 @@
           cptClass: "11T2",
           activeDay: "2",
           manualActiveDay: "2",
-          manualGrid: createDefaultManualGrid()
+          manualGrid: createDefaultManualGrid(),
+          routineActiveDay: "daily",
+          listSchedule: createDefaultListSchedule()
         },
         reminders: getDefaultReminders("vi"),
         filter: "all",
@@ -1964,28 +2880,58 @@
           sleepHours: 7.5,
           energy: 3,
           note: ""
-        }
+        },
+        briefingMode: new Date().getHours() >= 17 ? "evening" : "morning"
       };
     }
 
     let state = loadState();
     let activeView = "dashboard";
     let trendsChartInstance = null;
+    let editingRoutineId = null;
+    let dueQueue = [];
+    let notifiedToday = new Set();
+    let weatherState = {
+      temp: 26,
+      code: 2,
+      offline: true
+    };
+
+    // Focus / 20-20-20 Timer State
+    let timerConfig = {
+      mode: "focus-25",
+      totalSec: 25 * 60,
+      remainingSec: 25 * 60,
+      running: false,
+      intervalId: null
+    };
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         if (!raw) return createFreshState();
         const parsed = JSON.parse(raw);
         const fresh = createFreshState();
         const mergedSchedule = { ...fresh.schedule, ...(parsed.schedule || {}) };
         mergedSchedule.manualGrid = normalizeManualGrid(mergedSchedule.manualGrid);
-        if (!DAY_KEYS.includes(mergedSchedule.manualActiveDay)) {
-          mergedSchedule.manualActiveDay = "2";
-        }
+        mergedSchedule.listSchedule = normalizeListSchedule(mergedSchedule.listSchedule);
+        if (!DAY_KEYS.includes(mergedSchedule.manualActiveDay)) mergedSchedule.manualActiveDay = "2";
+        if (!ROUTINE_DAY_KEYS.includes(mergedSchedule.routineActiveDay)) mergedSchedule.routineActiveDay = "daily";
+
+        let chosenTheme = fresh.theme;
+        try {
+          const explicitTheme = localStorage.getItem(THEME_STORAGE_KEY);
+          if (explicitTheme === "light" || explicitTheme === "dark") {
+            chosenTheme = explicitTheme;
+          } else if (parsed.theme === "light" || parsed.theme === "dark") {
+            chosenTheme = parsed.theme;
+          }
+        } catch (e) {}
+
         return {
           ...fresh,
           ...parsed,
+          theme: chosenTheme,
           profile: { ...fresh.profile, ...(parsed.profile || {}) },
           schedule: mergedSchedule,
           todayCheckin: { ...fresh.todayCheckin, ...(parsed.todayCheckin || {}) },
@@ -1998,7 +2944,10 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+      } catch (e) {}
     }
 
     function t(key) {
@@ -2006,15 +2955,128 @@
       return dict[key] !== undefined ? dict[key] : (I18N.vi[key] || key);
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* Toast Popup with Blue Progress Bar */
+    function showToast(message, iconName = "check-circle-2", durationMs = 3800) {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+
+      const toast = document.createElement("div");
+      toast.className = "toast-item";
+      toast.innerHTML = `
+        <div class="toast-icon"><i data-lucide="${escapeHtml(iconName)}" class="icon-sm"></i></div>
+        <div class="toast-body">${escapeHtml(message)}</div>
+        <button type="button" class="toast-close" aria-label="Close">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+        <div class="toast-progress-track">
+          <div class="toast-progress-bar" style="animation-duration:${durationMs}ms;"></div>
+        </div>
+      `;
+
+      let closed = false;
+      const closeToast = () => {
+        if (closed) return;
+        closed = true;
+        toast.classList.add("closing");
+        setTimeout(() => toast.remove(), 250);
+      };
+
+      toast.querySelector(".toast-close").addEventListener("click", closeToast);
+      const bar = toast.querySelector(".toast-progress-bar");
+      bar.addEventListener("animationend", closeToast);
+      // Backup timer in case animations are disabled by OS reduced-motion
+      setTimeout(closeToast, durationMs + 150);
+
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons({ attrs: {} });
+    }
+
+    /* Smooth Slow Scroll with Gentle Bounce */
+    function smoothScrollBounceTo(selectorOrEl) {
+      const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
+      if (!el) return;
+
+      const topbar = document.querySelector(".topbar");
+      const offset = (topbar ? topbar.getBoundingClientRect().height : 64) + 16;
+      const startY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const rawTarget = startY + el.getBoundingClientRect().top - offset;
+      const targetY = Math.max(0, Math.min(maxScroll, rawTarget));
+      const distance = targetY - startY;
+
+      if (Math.abs(distance) < 4) {
+        el.classList.remove("scroll-bounce-highlight");
+        void el.offsetWidth;
+        el.classList.add("scroll-bounce-highlight");
+        return;
+      }
+
+      const duration = Math.min(720, Math.max(460, Math.abs(distance) * 0.65));
+      const startTime = performance.now();
+
+      function easeOutGentleBack(x) {
+        const c1 = 1.15; // subtle overshoot for gentle bounce
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      }
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeOutGentleBack(progress);
+        const nextY = Math.max(0, Math.min(maxScroll, startY + distance * eased));
+        window.scrollTo(0, nextY);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.classList.remove("scroll-bounce-highlight");
+          void el.offsetWidth;
+          el.classList.add("scroll-bounce-highlight");
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    /* Theme Management */
+    function applyTheme() {
+      const isDark = state.theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+
+      document.querySelectorAll(".theme-icon-target").forEach((iconEl) => {
+        iconEl.setAttribute("data-lucide", isDark ? "sun" : "moon");
+      });
+      document.querySelectorAll(".theme-label-target").forEach((lblEl) => {
+        lblEl.textContent = isDark ? t("themeLight") : t("themeDark");
+      });
+
+      if (activeView === "trends") {
+        renderTrendsChart();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    }
+
+    /* Localization & Role Labels */
     function localizeDefaultReminders() {
       const dict = I18N[state.lang] || I18N.vi;
       state.reminders.forEach((r) => {
-        if (r.isDefault && r.titleKey && dict[r.titleKey]) {
-          r.title = dict[r.titleKey];
-        }
-        if (r.isDefault && r.descKey && dict[r.descKey]) {
-          r.desc = dict[r.descKey];
-        }
+        if (r.isDefault && r.titleKey && dict[r.titleKey]) r.title = dict[r.titleKey];
+        if (r.isDefault && r.descKey && dict[r.descKey]) r.desc = dict[r.descKey];
       });
     }
 
@@ -2053,6 +3115,12 @@
       sel.value = TKB_DATA[state.schedule.cptClass] ? state.schedule.cptClass : (Object.keys(TKB_DATA)[0] || "11T2");
     }
 
+    function getScheduleNavText(short = false) {
+      const isStudent = state.profile.role === "student";
+      if (short) return t(isStudent ? "navScheduleShort" : "navRoutineShort");
+      return t(isStudent ? "navSchedule" : "navRoutine");
+    }
+
     function applyTranslations() {
       document.documentElement.lang = state.lang;
       document.title = t("docTitle");
@@ -2062,13 +3130,22 @@
         el.textContent = t(key);
       });
 
+      document.getElementById("sidebarScheduleLabel").textContent = getScheduleNavText(false);
+      document.getElementById("bottomScheduleLabel").textContent = getScheduleNavText(true);
+
       document.getElementById("onbName").placeholder = t("phName");
       document.getElementById("onbCustomRole").placeholder = t("phCustomRole");
       document.getElementById("checkinNote").placeholder = t("phNote");
       document.getElementById("remTitle").placeholder = t("phRemTitle");
       document.getElementById("remDesc").placeholder = t("phRemDesc");
+      document.getElementById("assistantInput").placeholder = t("phAssistant");
+      document.getElementById("routineActivityInput").placeholder = t("phActivityName");
 
-      // Flag icon shows the language you can switch TO
+      document.querySelectorAll(".assistant-sample").forEach((btn) => {
+        const text = state.lang === "en" ? btn.getAttribute("data-sample-en") : btn.getAttribute("data-sample");
+        if (text) btn.textContent = text;
+      });
+
       const nextFlagHref = state.lang === "vi" ? "#flag-us" : "#flag-vn";
       const nextLangCode = state.lang === "vi" ? "EN" : "VI";
       ["onbFlagIcon", "topFlagIcon"].forEach((id) => {
@@ -2083,18 +3160,22 @@
       localizeDefaultReminders();
       updateAgeHint();
       updateTopbarForView();
+      updateNotifyPill();
+      applyTheme();
       renderAll();
     }
 
     function updateTopbarForView() {
       const titleEl = document.getElementById("topPageTitle");
       const subEl = document.getElementById("topPageSub");
+      const isStudent = state.profile.role === "student";
+
       if (activeView === "dashboard") {
         titleEl.textContent = t("navDashboard");
         subEl.textContent = t("topSubDefault");
       } else if (activeView === "schedule") {
-        titleEl.textContent = t("navSchedule");
-        subEl.textContent = t("topSubSchedule");
+        titleEl.textContent = getScheduleNavText(false);
+        subEl.textContent = isStudent ? t("topSubSchedule") : t("topSubRoutine");
       } else if (activeView === "add") {
         titleEl.textContent = t("navAdd");
         subEl.textContent = t("topSubAdd");
@@ -2104,7 +3185,7 @@
       }
     }
 
-    function switchView(viewName) {
+    function switchView(viewName, scrollAnchorSelector = null) {
       activeView = viewName;
       document.querySelectorAll(".view-section").forEach((sec) => {
         sec.classList.toggle("active", sec.id === `view-${viewName}`);
@@ -2116,8 +3197,15 @@
       if (viewName === "trends") {
         renderTrendsChart();
       }
-      if (window.lucide) {
-        lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
+
+      if (scrollAnchorSelector) {
+        smoothScrollBounceTo(scrollAnchorSelector);
+      } else {
+        const activeSec = document.getElementById(`view-${viewName}`);
+        if (activeSec && (window.scrollY || 0) > 40) {
+          smoothScrollBounceTo(activeSec);
+        }
       }
     }
 
@@ -2139,20 +3227,69 @@
       document.getElementById("sidebarAvatar").textContent = name.trim().charAt(0).toUpperCase() || "C";
       document.getElementById("sidebarUserName").textContent = name;
       document.getElementById("sidebarUserMeta").textContent = `${roleText} · ${age}`;
+      document.getElementById("sidebarScheduleLabel").textContent = getScheduleNavText(false);
+      document.getElementById("bottomScheduleLabel").textContent = getScheduleNavText(true);
+    }
+
+    /* Streak & Alerts & Mood-Specific Guidance */
+    function computeStreak() {
+      let streak = 0;
+      for (let i = state.logs.length - 1; i >= 0; i--) {
+        const log = state.logs[i];
+        if (Number(log.sleepHours) >= 6 && Number(log.energy) >= 3) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      if (streak === 0 && state.logs.length > 0) {
+        // Count consecutive logged days at minimum
+        return state.logs.length;
+      }
+      return streak;
+    }
+
+    function getMoodGuidance() {
+      const latestLog = state.logs.length ? state.logs[state.logs.length - 1] : null;
+      const energy = latestLog ? Number(latestLog.energy) : Number(state.todayCheckin.energy || 3);
+      const sleepHours = latestLog ? Number(latestLog.sleepHours) : Number(state.todayCheckin.sleepHours || 7.5);
+      const hasCheckin = Boolean(latestLog);
+
+      if (energy <= 2 || sleepHours < 6.5) {
+        return {
+          level: "low",
+          tone: "warn",
+          title: t("moodLowTitle"),
+          tips: t("moodLowTips"),
+          hasCheckin
+        };
+      }
+      if (energy >= 4 && sleepHours >= 7) {
+        return {
+          level: "high",
+          tone: "ok",
+          title: t("moodHighTitle"),
+          tips: t("moodHighTips"),
+          hasCheckin
+        };
+      }
+      return {
+        level: "mid",
+        tone: "info",
+        title: t("moodMidTitle"),
+        tips: t("moodMidTips"),
+        hasCheckin
+      };
     }
 
     function computeAlerts() {
       const alerts = [];
       const logs = state.logs;
-      if (!logs.length) return alerts;
 
       let shortSleepStreak = 0;
       for (let i = logs.length - 1; i >= 0; i--) {
-        if (Number(logs[i].sleepHours) < 6.5) {
-          shortSleepStreak++;
-        } else {
-          break;
-        }
+        if (Number(logs[i].sleepHours) < 6.5) shortSleepStreak++;
+        else break;
       }
       if (shortSleepStreak >= 2) {
         alerts.push({
@@ -2163,11 +3300,8 @@
 
       let lowEnergyStreak = 0;
       for (let i = logs.length - 1; i >= 0; i--) {
-        if (Number(logs[i].energy) <= 2) {
-          lowEnergyStreak++;
-        } else {
-          break;
-        }
+        if (Number(logs[i].energy) <= 2) lowEnergyStreak++;
+        else break;
       }
       if (lowEnergyStreak >= 2) {
         alerts.push({
@@ -2176,13 +3310,172 @@
         });
       }
 
-      if (!alerts.length) {
+      const pendingCount = state.reminders.filter((r) => !r.done).length;
+      const latest = logs.length ? logs[logs.length - 1] : null;
+      if ((shortSleepStreak >= 2 || lowEnergyStreak >= 2 || (latest && latest.energy <= 2 && latest.sleepHours < 6.5)) && pendingCount >= 4) {
+        alerts.push({
+          type: "danger",
+          text: t("alertBurnout")
+        });
+      }
+
+      if (logs.length && !alerts.length) {
         alerts.push({
           type: "ok",
           text: t("alertAllGood")
         });
       }
       return alerts;
+    }
+
+    function renderAlerts() {
+      const alerts = computeAlerts();
+      const guidance = getMoodGuidance();
+      const dashContainer = document.getElementById("dashboardAlerts");
+      const trendsContainer = document.getElementById("trendsAlertsList");
+
+      let quickButtonsHtml = "";
+      if (guidance.level === "low") {
+        quickButtonsHtml = `
+          <div class="guidance-actions">
+            <button type="button" class="btn-secondary" data-quick-action="eye-20">${escapeHtml(t("btnQuickEye"))}</button>
+            <button type="button" class="btn-secondary" data-quick-action="water-250">${escapeHtml(t("btnQuickWater"))}</button>
+            <button type="button" class="btn-secondary" data-quick-action="add-stretch">${escapeHtml(t("btnQuickStretch"))}</button>
+            <button type="button" class="btn-secondary" data-quick-action="add-sleep">${escapeHtml(t("btnQuickSleepEarly"))}</button>
+          </div>
+        `;
+      } else if (guidance.level === "high") {
+        quickButtonsHtml = `
+          <div class="guidance-actions">
+            <button type="button" class="btn-secondary" data-quick-action="focus-25">${escapeHtml(t("btnQuickFocus"))}</button>
+            <button type="button" class="btn-secondary" data-quick-action="water-250">${escapeHtml(t("btnQuickWater"))}</button>
+          </div>
+        `;
+      } else {
+        quickButtonsHtml = `
+          <div class="guidance-actions">
+            <button type="button" class="btn-secondary" data-quick-action="eye-20">${escapeHtml(t("btnQuickEye"))}</button>
+            <button type="button" class="btn-secondary" data-quick-action="focus-25">${escapeHtml(t("btnQuickFocus"))}</button>
+          </div>
+        `;
+      }
+
+      const guidanceHtml = `
+        <div class="alert-box ${guidance.tone}" style="flex-direction:column; gap:6px;">
+          <div style="display:flex; align-items:flex-start; gap:9px;">
+            <i data-lucide="${guidance.level === "low" ? "sparkles" : guidance.level === "high" ? "zap" : "sun"}" class="icon-svg"></i>
+            <div>
+              <div style="font-weight:700; margin-bottom:2px;">${escapeHtml(guidance.title)}</div>
+              <div>${escapeHtml(guidance.tips)}</div>
+            </div>
+          </div>
+          ${quickButtonsHtml}
+        </div>
+      `;
+
+      const alertsHtml = alerts.map((a) => `
+        <div class="alert-box ${a.type}">
+          <i data-lucide="${a.type === "ok" ? "check-circle-2" : "alert-triangle"}" class="icon-svg"></i>
+          <div>${escapeHtml(a.text)}</div>
+        </div>
+      `).join("");
+
+      dashContainer.innerHTML = guidanceHtml + (alertsHtml || `<p style="color:var(--text-muted); font-size:0.84rem;">${escapeHtml(t("noLogsYet"))}</p>`);
+      trendsContainer.innerHTML = alertsHtml || `<p style="color:var(--text-muted); font-size:0.86rem;">${escapeHtml(t("noLogsYet"))}</p>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* Weather API + Offline Fallback + Daily Briefing */
+    function describeWeather(code, temp) {
+      const isEn = state.lang === "en";
+      let desc = isEn ? "Clear / Pleasant" : "Quang đãng / Dịu mát";
+      let tip = isEn ? "Drink water regularly" : "Uống nước đều đặn";
+      if (code >= 51 && code <= 82) {
+        desc = isEn ? "Rainy" : "Có mưa nhẹ";
+        tip = isEn ? "Stay warm & stretch indoors" : "Giữ ấm & vận động nhẹ trong nhà";
+      } else if (code >= 95) {
+        desc = isEn ? "Stormy" : "Mưa dông";
+        tip = isEn ? "Limit outdoor travel" : "Hạn chế ra ngoài, nghỉ ngơi";
+      } else if (temp >= 32) {
+        desc = isEn ? "Hot & Sunny" : "Nắng nóng";
+        tip = isEn ? "Extra hydration +250ml" : "Bù nước thêm +250ml";
+      } else if (temp <= 18) {
+        desc = isEn ? "Chilly" : "Se lạnh";
+        tip = isEn ? "Warm water & sleep early" : "Uống nước ấm & ngủ sớm";
+      }
+      return { desc, tip };
+    }
+
+    async function fetchWeather() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const res = await fetch(
+          "https://api.open-meteo.com/v1/forecast?latitude=20.9373&longitude=106.3146&current=temperature_2m,weather_code&timezone=auto",
+          { signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("Weather HTTP error");
+        const data = await res.json();
+        if (data && data.current && typeof data.current.temperature_2m === "number") {
+          weatherState = {
+            temp: Math.round(data.current.temperature_2m),
+            code: Number(data.current.weather_code || 0),
+            offline: false
+          };
+          renderBriefing();
+        }
+      } catch (e) {
+        clearTimeout(timer);
+        weatherState.offline = true;
+        renderBriefing();
+      }
+    }
+
+    function renderBriefing() {
+      const name = state.profile.name || "CareNote";
+      const total = state.reminders.length;
+      const doneCount = state.reminders.filter((r) => r.done).length;
+      const pendingCount = total - doneCount;
+      const waterRem = state.reminders.find((r) => r.kind === "water");
+      const ml = waterRem ? (waterRem.waterMl || 0) : 0;
+      const streak = computeStreak();
+      const mode = state.briefingMode || "morning";
+
+      document.querySelectorAll(".briefing-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-briefing") === mode);
+      });
+
+      const wInfo = describeWeather(weatherState.code, weatherState.temp);
+      document.getElementById("weatherText").textContent = weatherState.offline
+        ? t("weatherFallbackText")
+        : `${weatherState.temp}°C · ${wInfo.desc}`;
+      document.getElementById("weatherTipBadge").textContent = weatherState.offline ? t("weatherFallbackTip") : wInfo.tip;
+
+      const greetEl = document.getElementById("briefingGreeting");
+      const sumEl = document.getElementById("briefingSummary");
+      const carryBtn = document.getElementById("btnCarryOver");
+
+      document.getElementById("streakBadge").textContent = `${streak} ${t("streakUnit")}`;
+      document.getElementById("trendsStreakBadge").textContent = `${streak} ${t("streakUnit")}`;
+
+      if (mode === "morning") {
+        greetEl.textContent = state.lang === "en"
+          ? `Good day, ${name}!`
+          : `Chào ngày mới, ${name}!`;
+        sumEl.textContent = state.lang === "en"
+          ? `You have ${pendingCount} pending reminder(s) today (${doneCount}/${total} done) and ${ml} ml water logged. Keep a steady pace.`
+          : `Hôm nay bạn có ${pendingCount} việc cần làm (${doneCount}/${total} đã xong) và đã uống ${ml} ml nước. Hãy bắt đầu nhẹ nhàng nhé.`;
+        carryBtn.style.display = "none";
+      } else {
+        greetEl.textContent = state.lang === "en"
+          ? `Evening Wrap-up · ${name}`
+          : `Tổng kết cuối ngày · ${name}`;
+        sumEl.textContent = state.lang === "en"
+          ? `Today's wrap-up: ${doneCount}/${total} reminders completed, ${ml} ml water drank. ${pendingCount > 0 ? `${pendingCount} task(s) can be moved to tomorrow.` : "Everything for today is done!"}`
+          : `Tổng kết hôm nay: Hoàn thành ${doneCount}/${total} lịch nhắc, đã uống ${ml} ml nước. ${pendingCount > 0 ? `Còn ${pendingCount} việc chưa xong có thể chuyển sang ngày mai.` : "Bạn đã hoàn tất toàn bộ việc hôm nay!"}`;
+        carryBtn.style.display = pendingCount > 0 ? "inline-flex" : "none";
+      }
     }
 
     function renderKPIs() {
@@ -2209,7 +3502,8 @@
       }
 
       const alerts = computeAlerts().filter((a) => a.type !== "ok");
-      document.getElementById("kpiAlertsVal").textContent = String(alerts.length);
+      const streak = computeStreak();
+      document.getElementById("kpiAlertsVal").textContent = `${alerts.length} · ${streak}d`;
       document.getElementById("kpiAlertsSub").textContent = `${state.logs.length} ${state.lang === "en" ? "day(s) logged" : "ngày có nhật ký"}`;
     }
 
@@ -2226,7 +3520,7 @@
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem; padding:12px 0;">${t("noRemindersMatch")}</p>`;
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem; padding:12px 0;">${escapeHtml(t("noRemindersMatch"))}</p>`;
         return;
       }
 
@@ -2244,17 +3538,17 @@
         }
 
         const waterBtn = r.kind === "water"
-          ? `<button type="button" class="btn-secondary" data-water-add="${r.id}">${t("btnAdd250")}</button>`
+          ? `<button type="button" class="btn-secondary" data-water-add="${escapeHtml(r.id)}">${escapeHtml(t("btnAdd250"))}</button>`
           : "";
 
         const delBtn = !r.isDefault
-          ? `<button type="button" class="btn-ghost" data-del-rem="${r.id}" aria-label="${t("btnDelete")}"><i data-lucide="trash-2" class="icon-sm"></i></button>`
+          ? `<button type="button" class="btn-ghost" data-del-rem="${escapeHtml(r.id)}" aria-label="${escapeHtml(t("btnDelete"))}"><i data-lucide="trash-2" class="icon-sm"></i></button>`
           : "";
 
         return `
           <div class="reminder-item ${r.done ? "done" : ""}">
             <div class="reminder-main">
-              <button type="button" class="check-btn ${r.done ? "checked" : ""}" data-toggle-rem="${r.id}" aria-label="${r.done ? t("btnUndo") : t("btnDone")}">
+              <button type="button" class="check-btn ${r.done ? "checked" : ""}" data-toggle-rem="${escapeHtml(r.id)}" aria-label="${escapeHtml(r.done ? t("btnUndo") : t("btnDone"))}">
                 ${r.done ? '<i data-lucide="check" class="icon-sm"></i>' : ""}
               </button>
               <div style="min-width:0; flex:1;">
@@ -2262,15 +3556,15 @@
                 ${r.desc ? `<div class="reminder-desc">${escapeHtml(r.desc)}</div>` : ""}
                 <div class="reminder-meta">
                   <span class="badge"><i data-lucide="clock" class="icon-sm"></i> ${escapeHtml(r.time || "08:00")}</span>
-                  <span class="badge badge-teal">${escapeHtml(getCategoryLabel(r.category))}</span>
+                  <span class="badge badge-accent">${escapeHtml(getCategoryLabel(r.category))}</span>
                 </div>
                 ${extraHtml}
               </div>
             </div>
             <div class="reminder-actions">
               ${waterBtn}
-              <button type="button" class="btn-secondary" data-toggle-rem="${r.id}">
-                ${r.done ? t("btnUndo") : t("btnDone")}
+              <button type="button" class="btn-secondary" data-toggle-rem="${escapeHtml(r.id)}">
+                ${escapeHtml(r.done ? t("btnUndo") : t("btnDone"))}
               </button>
               ${delBtn}
             </div>
@@ -2291,30 +3585,7 @@
       return map[cat] || t("catHabit");
     }
 
-    function renderAlerts() {
-      const alerts = computeAlerts();
-      const dashContainer = document.getElementById("dashboardAlerts");
-      const trendsContainer = document.getElementById("trendsAlertsList");
-
-      if (!alerts.length) {
-        const emptyMsg = `<p style="color:var(--text-muted); font-size:0.86rem;">${t("noLogsYet")}</p>`;
-        dashContainer.innerHTML = emptyMsg;
-        trendsContainer.innerHTML = emptyMsg;
-        return;
-      }
-
-      const html = alerts.map((a) => `
-        <div class="alert-box ${a.type}">
-          <i data-lucide="${a.type === "ok" ? "check-circle-2" : "alert-triangle"}" class="icon-svg"></i>
-          <div>${escapeHtml(a.text)}</div>
-        </div>
-      `).join("");
-
-      dashContainer.innerHTML = html;
-      trendsContainer.innerHTML = html;
-      if (window.lucide) lucide.createIcons();
-    }
-
+    /* Schedule (Student Timetable vs Non-Student List Routine) */
     function syncManualInputsToState() {
       const dKey = DAY_KEYS.includes(state.schedule.manualActiveDay) ? state.schedule.manualActiveDay : "2";
       state.schedule.manualGrid = normalizeManualGrid(state.schedule.manualGrid);
@@ -2362,44 +3633,6 @@
       }).join("");
     }
 
-    function renderScheduleView() {
-      const isStudent = state.profile.role === "student";
-      const schoolBox = document.getElementById("studentSchoolBox");
-      const customEditor = document.getElementById("customScheduleEditor");
-      const cptDisplay = document.getElementById("cptTimetableDisplay");
-
-      if (isStudent) {
-        schoolBox.style.display = "block";
-        document.getElementById("btnCptYes").classList.toggle("active", state.schedule.isCptStudent === true);
-        document.getElementById("btnCptNo").classList.toggle("active", state.schedule.isCptStudent === false);
-
-        if (state.schedule.isCptStudent === true) {
-          document.getElementById("cptClassSelectWrap").style.display = "block";
-          customEditor.style.display = "none";
-          customEditor.classList.remove("with-divider");
-          cptDisplay.style.display = "block";
-          renderCptTimetable();
-        } else if (state.schedule.isCptStudent === false) {
-          document.getElementById("cptClassSelectWrap").style.display = "none";
-          cptDisplay.style.display = "none";
-          customEditor.style.display = "block";
-          customEditor.classList.add("with-divider");
-          renderManualScheduleTable();
-        } else {
-          document.getElementById("cptClassSelectWrap").style.display = "none";
-          cptDisplay.style.display = "none";
-          customEditor.style.display = "none";
-          customEditor.classList.remove("with-divider");
-        }
-      } else {
-        schoolBox.style.display = "none";
-        cptDisplay.style.display = "none";
-        customEditor.style.display = "block";
-        customEditor.classList.remove("with-divider");
-        renderManualScheduleTable();
-      }
-    }
-
     function renderCptTimetable() {
       const cls = state.schedule.cptClass || "11T2";
       const classMap = TKB_DATA[cls];
@@ -2432,11 +3665,105 @@
       }).join("");
     }
 
+    function renderRoutineListPanel() {
+      state.schedule.listSchedule = normalizeListSchedule(state.schedule.listSchedule);
+      if (!ROUTINE_DAY_KEYS.includes(state.schedule.routineActiveDay)) {
+        state.schedule.routineActiveDay = "daily";
+      }
+
+      const dKey = state.schedule.routineActiveDay;
+      const tabsEl = document.getElementById("routineDayTabs");
+      tabsEl.innerHTML = ROUTINE_DAY_KEYS.map((d) => `
+        <button type="button" class="day-tab-btn ${dKey === d ? "active" : ""}" data-routine-day="${d}">
+          ${escapeHtml(t("dayNames")[d] || d)}
+        </button>
+      `).join("");
+
+      const items = [...(state.schedule.listSchedule[dKey] || [])].sort((a, b) =>
+        a.start.localeCompare(b.start)
+      );
+
+      const container = document.getElementById("routineListContainer");
+      if (!items.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem; padding:10px 2px;">${escapeHtml(t("emptyRoutineDay"))}</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => `
+        <div class="routine-item">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; flex:1;">
+            <span class="routine-time-badge">
+              <i data-lucide="clock" class="icon-sm"></i>
+              ${escapeHtml(item.start)} - ${escapeHtml(item.end)}
+            </span>
+            <span style="font-weight:600; font-size:0.93rem; word-break:break-word;">${escapeHtml(item.title)}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn-secondary" data-edit-routine="${escapeHtml(item.id)}">
+              <i data-lucide="pencil" class="icon-sm"></i>
+              <span>${escapeHtml(t("btnEdit"))}</span>
+            </button>
+            <button type="button" class="btn-ghost" data-del-routine="${escapeHtml(item.id)}" style="color:#ef4444;" aria-label="${escapeHtml(t("btnDelete"))}">
+              <i data-lucide="trash-2" class="icon-sm"></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderScheduleView() {
+      const isStudent = state.profile.role === "student";
+      const studentPanel = document.getElementById("studentSchedulePanel");
+      const listPanel = document.getElementById("listSchedulePanel");
+
+      if (isStudent) {
+        studentPanel.style.display = "block";
+        listPanel.style.display = "none";
+
+        document.getElementById("btnCptYes").classList.toggle("active", state.schedule.isCptStudent === true);
+        document.getElementById("btnCptNo").classList.toggle("active", state.schedule.isCptStudent === false);
+
+        const customEditor = document.getElementById("customScheduleEditor");
+        const cptDisplay = document.getElementById("cptTimetableDisplay");
+        const classWrap = document.getElementById("cptClassSelectWrap");
+
+        if (state.schedule.isCptStudent === true) {
+          classWrap.style.display = "block";
+          customEditor.style.display = "none";
+          cptDisplay.style.display = "block";
+          renderCptTimetable();
+        } else if (state.schedule.isCptStudent === false) {
+          classWrap.style.display = "none";
+          cptDisplay.style.display = "none";
+          customEditor.style.display = "block";
+          renderManualScheduleTable();
+        } else {
+          classWrap.style.display = "none";
+          cptDisplay.style.display = "none";
+          customEditor.style.display = "none";
+        }
+      } else {
+        studentPanel.style.display = "none";
+        listPanel.style.display = "block";
+        renderRoutineListPanel();
+      }
+    }
+
+    /* Trends Chart (Adapts to Light/Dark Theme) */
     function renderTrendsChart() {
       const badge = document.getElementById("loggedDaysBadge");
       badge.textContent = `${state.logs.length} ${t("daysLoggedSuffix")}`;
 
       if (typeof Chart === "undefined") return;
+
+      const isDark = state.theme === "dark";
+      const accentColor = isDark ? "#0a84ff" : "#007aff";
+      const accentBg = isDark ? "rgba(10, 132, 255, 0.18)" : "rgba(0, 122, 255, 0.14)";
+      const mintColor = isDark ? "#34d399" : "#10b981";
+      const textColor = isDark ? "#cbd5e1" : "#475569";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.12)" : "rgba(148, 163, 184, 0.2)";
 
       const ctx = document.getElementById("trendsChart").getContext("2d");
       const labels = state.logs.map((l) => l.dateLabel);
@@ -2455,17 +3782,17 @@
             {
               label: state.lang === "en" ? "Sleep (hours)" : "Giấc ngủ (giờ)",
               data: sleepData,
-              borderColor: "#0f766e",
-              backgroundColor: "rgba(15, 118, 110, 0.12)",
-              tension: 0.3,
+              borderColor: accentColor,
+              backgroundColor: accentBg,
+              tension: 0.34,
               fill: true
             },
             {
               label: state.lang === "en" ? "Energy (1–5)" : "Năng lượng (1–5)",
               data: energyData,
-              borderColor: "#0284c7",
-              backgroundColor: "rgba(2, 132, 199, 0.08)",
-              tension: 0.3,
+              borderColor: mintColor,
+              backgroundColor: "transparent",
+              tension: 0.34,
               fill: false
             }
           ]
@@ -2473,22 +3800,404 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor } }
+          },
           scales: {
+            x: {
+              ticks: { color: textColor },
+              grid: { color: gridColor }
+            },
             y: {
               beginAtZero: true,
-              suggestedMax: 10
+              suggestedMax: 10,
+              ticks: { color: textColor },
+              grid: { color: gridColor }
             }
           }
         }
       });
     }
 
+    /* Web Notification API & Smart Due Reminder Checker */
+    function updateNotifyPill() {
+      const labelEl = document.getElementById("notifyStatusLabel");
+      if (!labelEl) return;
+      if (typeof Notification === "undefined") {
+        labelEl.textContent = t("notifyOff");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        labelEl.textContent = t("notifyOn");
+      } else if (Notification.permission === "denied") {
+        labelEl.textContent = t("notifyBlocked");
+      } else {
+        labelEl.textContent = t("notifyOff");
+      }
+    }
+
+    async function requestNotificationPermission() {
+      if (typeof Notification === "undefined") {
+        showToast(t("notifyUnsupportedToast"), "bell-off");
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifyPill();
+        if (perm === "granted") {
+          showToast(t("notifyGrantedToast"), "bell-ring");
+        } else {
+          showToast(t("notifyDeniedToast"), "bell");
+        }
+      } catch (e) {
+        showToast(t("notifyUnsupportedToast"), "bell-off");
+      }
+    }
+
+    function showDueBanner(rem) {
+      if (!rem) return;
+      const banner = document.getElementById("dueReminderBanner");
+      document.getElementById("dueBannerTitle").textContent = `${rem.time || ""} · ${rem.title}`;
+      banner.setAttribute("data-due-id", rem.id);
+      banner.classList.add("active");
+
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        try {
+          new Notification("CareNote", { body: `${rem.time || ""} · ${rem.title}` });
+        } catch (e) {}
+      }
+    }
+
+    function checkDueReminders() {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const todayStamp = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+
+      state.reminders.forEach((rem) => {
+        if (rem.done || !rem.time) return;
+        if (rem.snoozeUntil && Date.now() < rem.snoozeUntil) return;
+        const key = `${todayStamp}|${rem.id}|${rem.time}`;
+        if (rem.time === hhmm && !notifiedToday.has(key)) {
+          notifiedToday.add(key);
+          showDueBanner(rem);
+        }
+      });
+    }
+
+    /* Focus & 20-20-20 Timer */
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function renderFocusTimer() {
+      const mins = Math.floor(timerConfig.remainingSec / 60);
+      const secs = timerConfig.remainingSec % 60;
+      document.getElementById("focusCountdown").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      const pct = timerConfig.totalSec > 0
+        ? Math.min(100, Math.round(((timerConfig.totalSec - timerConfig.remainingSec) / timerConfig.totalSec) * 100))
+        : 0;
+      document.getElementById("focusProgressFill").style.width = `${pct}%`;
+
+      const badgeMap = {
+        "focus-25": "Focus 25m",
+        "focus-45": "Focus 45m",
+        "focus-60": "Focus 60m",
+        "eye-20": "20-20-20 (20s)"
+      };
+      document.getElementById("focusModeBadge").textContent = badgeMap[timerConfig.mode] || "Focus";
+      document.getElementById("focusToggleLabel").textContent = timerConfig.running ? t("btnPause") : t("btnStart");
+
+      document.querySelectorAll("[data-timer-preset]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-timer-preset") === timerConfig.mode);
+      });
+    }
+
+    function setTimerPreset(preset) {
+      if (timerConfig.intervalId) {
+        clearInterval(timerConfig.intervalId);
+        timerConfig.intervalId = null;
+      }
+      timerConfig.running = false;
+      timerConfig.mode = preset;
+      const secsMap = {
+        "focus-25": 25 * 60,
+        "focus-45": 45 * 60,
+        "focus-60": 60 * 60,
+        "eye-20": 20
+      };
+      timerConfig.totalSec = secsMap[preset] || 25 * 60;
+      timerConfig.remainingSec = timerConfig.totalSec;
+      renderFocusTimer();
+    }
+
+    function toggleTimerRun() {
+      if (timerConfig.running) {
+        clearInterval(timerConfig.intervalId);
+        timerConfig.intervalId = null;
+        timerConfig.running = false;
+        renderFocusTimer();
+        return;
+      }
+      if (timerConfig.remainingSec <= 0) {
+        timerConfig.remainingSec = timerConfig.totalSec;
+      }
+      timerConfig.running = true;
+      timerConfig.intervalId = setInterval(() => {
+        timerConfig.remainingSec = Math.max(0, timerConfig.remainingSec - 1);
+        renderFocusTimer();
+        if (timerConfig.remainingSec === 0) {
+          clearInterval(timerConfig.intervalId);
+          timerConfig.intervalId = null;
+          timerConfig.running = false;
+          renderFocusTimer();
+          playChime();
+          const msg = timerConfig.mode === "eye-20" ? t("timerEyeDone") : t("timerFocusDone");
+          showToast(msg, "timer");
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            try { new Notification("CareNote", { body: msg }); } catch (e) {}
+          }
+        }
+      }, 1000);
+      renderFocusTimer();
+    }
+
+    /* Mini Assistant (Natural Language + Voice) */
+    function addWaterAmount(mlToAdd) {
+      let waterRem = state.reminders.find((r) => r.kind === "water");
+      if (!waterRem) {
+        waterRem = getDefaultReminders(state.lang).find((r) => r.kind === "water");
+        state.reminders.unshift(waterRem);
+      }
+      const goal = waterRem.waterGoal || 1500;
+      waterRem.waterMl = Math.min(goal, (waterRem.waterMl || 0) + mlToAdd);
+      if (waterRem.waterMl >= goal) waterRem.done = true;
+      saveState();
+      renderKPIs();
+      renderReminders();
+      renderBriefing();
+      return waterRem.waterMl;
+    }
+
+    function recordCheckinEntry(sleepHours, energy, note = "") {
+      const now = new Date();
+      const label = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")} #${state.logs.length + 1}`;
+      state.todayCheckin = { sleepHours, energy, note };
+      state.logs.push({ dateLabel: label, sleepHours, energy, note });
+      if (state.logs.length > 7) state.logs = state.logs.slice(-7);
+
+      document.getElementById("sleepHoursInput").value = String(sleepHours);
+      document.getElementById("sleepHoursDisplay").textContent = String(sleepHours);
+      document.querySelectorAll("#moodRow .mood-btn").forEach((b) => {
+        b.classList.toggle("active", parseInt(b.getAttribute("data-mood"), 10) === energy);
+      });
+
+      saveState();
+      renderKPIs();
+      renderAlerts();
+      renderBriefing();
+      if (activeView === "trends") renderTrendsChart();
+    }
+
+    function processAssistantCommand(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) return;
+      const lower = text.toLowerCase();
+      const replyEl = document.getElementById("assistantReply");
+
+      // 1. Check Water intent
+      if (/(uống|nước|water|drink|ml)/i.test(lower)) {
+        const mlMatch = lower.match(/(\d{2,4})\s*ml/);
+        const amount = mlMatch ? Math.min(1500, Math.max(50, parseInt(mlMatch[1], 10))) : 250;
+        const totalNow = addWaterAmount(amount);
+        const msg = state.lang === "en"
+          ? `Added +${amount} ml water (total today: ${totalNow} ml).`
+          : `Đã cộng +${amount} ml nước (tổng hôm nay: ${totalNow} ml).`;
+        replyEl.innerHTML = `<i data-lucide="droplets" class="icon-sm" style="color:var(--accent)"></i><span>${escapeHtml(msg)}</span>`;
+        replyEl.classList.add("active");
+        showToast(msg, "droplets");
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      // 2. Check Sleep & Energy check-in intent
+      if (/(ngủ|sleep|slept|năng lượng|energy|mood|mệt|tired)/i.test(lower)) {
+        const sleepMatch = lower.match(/(?:ngủ|sleep|slept)\s*(\d+(?:[.,]\d+)?)/i);
+        const energyMatch = lower.match(/(?:năng lượng|energy|mood)\s*[:=]?\s*([1-5])/i);
+        const sleepVal = sleepMatch ? Math.min(12, Math.max(3, parseFloat(sleepMatch[1].replace(",", ".")))) : Number(document.getElementById("sleepHoursInput").value || 7.5);
+        let energyVal = energyMatch ? parseInt(energyMatch[1], 10) : (/(mệt|tired|uể oải)/i.test(lower) ? 2 : 3);
+        energyVal = Math.min(5, Math.max(1, energyVal));
+
+        recordCheckinEntry(sleepVal, energyVal, text);
+        const msg = state.lang === "en"
+          ? `Logged check-in: ${sleepVal} hrs sleep, energy ${energyVal}/5.`
+          : `Đã ghi nhận nhật ký: ngủ ${sleepVal} giờ, năng lượng ${energyVal}/5.`;
+        replyEl.innerHTML = `<i data-lucide="moon-star" class="icon-sm" style="color:var(--accent)"></i><span>${escapeHtml(msg)}</span>`;
+        replyEl.classList.add("active");
+        showToast(msg, "moon-star");
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      // 3. Create Reminder intent
+      let timeVal = "20:00";
+      const timeMatch = lower.match(/(?:lúc|at|vào)?\s*(\d{1,2})\s*(?::|h|g)\s*(\d{0,2})/i);
+      if (timeMatch) {
+        const hh = Math.min(23, Math.max(0, parseInt(timeMatch[1], 10)));
+        const mm = timeMatch[2] ? Math.min(59, Math.max(0, parseInt(timeMatch[2], 10))) : 0;
+        timeVal = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      }
+
+      let cleanTitle = text
+        .replace(/^(nhắc tôi|nhắc|tạo lịch|remind me to|remind me|remind)\s+/i, "")
+        .replace(/\s*(lúc|at|vào)\s*\d{1,2}\s*(?::|h|g)\s*\d{0,2}\s*$/i, "")
+        .trim();
+      if (!cleanTitle) cleanTitle = text;
+
+      const category = /(thuốc|vitamin|med)/i.test(lower)
+        ? "medication"
+        : /(ngủ|sleep)/i.test(lower)
+          ? "sleep"
+          : /(toán|văn|anh|lý|hóa|học|ôn|bài|họp|study|work|math)/i.test(lower)
+            ? "study"
+            : "habit";
+
+      state.reminders.push({
+        id: `ast-${Date.now()}`,
+        title: cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1),
+        desc: state.lang === "en" ? "Added via Smart Assistant" : "Tạo bởi Trợ lý CareNote",
+        category,
+        time: timeVal,
+        done: false,
+        isDefault: false
+      });
+      saveState();
+      renderKPIs();
+      renderReminders();
+      renderBriefing();
+
+      const msg = state.lang === "en"
+        ? `Created reminder "${cleanTitle}" at ${timeVal}.`
+        : `Đã tạo lịch nhắc "${cleanTitle}" lúc ${timeVal}.`;
+      replyEl.innerHTML = `<i data-lucide="check-circle-2" class="icon-sm" style="color:var(--accent)"></i><span>${escapeHtml(msg)}</span>`;
+      replyEl.classList.add("active");
+      showToast(msg, "sparkles");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function startVoiceAssistant() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast(t("voiceUnsupported"), "mic-off");
+        return;
+      }
+      const btn = document.getElementById("btnVoiceInput");
+      try {
+        const rec = new SpeechRec();
+        rec.lang = state.lang === "en" ? "en-US" : "vi-VN";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        btn.classList.add("listening");
+        showToast(t("voiceListening"), "mic", 2500);
+
+        rec.onresult = (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || "";
+          document.getElementById("assistantInput").value = transcript;
+          if (transcript) processAssistantCommand(transcript);
+        };
+        rec.onerror = () => {
+          showToast(t("voiceError"), "mic-off");
+        };
+        rec.onend = () => {
+          btn.classList.remove("listening");
+        };
+        rec.start();
+      } catch (e) {
+        btn.classList.remove("listening");
+        showToast(t("voiceUnsupported"), "mic-off");
+      }
+    }
+
+    /* JSON Backup / Restore & .ics Export */
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJsonBackup() {
+      const today = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`carenote-backup-${today}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+      showToast(t("exportJsonMsg"), "download");
+    }
+
+    function exportIcsCalendar() {
+      const now = new Date();
+      const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      const stamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+      const escapeIcs = (str) => String(str || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+
+      const events = state.reminders.map((rem) => {
+        const parts = (rem.time || "08:00").split(":");
+        const hh = String(parseInt(parts[0], 10) || 8).padStart(2, "0");
+        const mm = String(parseInt(parts[1], 10) || 0).padStart(2, "0");
+        const dtStart = `${ymd}T${hh}${mm}00`;
+        const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hh), Number(mm) + 30);
+        const dtEnd = `${ymd}T${String(endDate.getHours()).padStart(2, "0")}${String(endDate.getMinutes()).padStart(2, "0")}00`;
+        return [
+          "BEGIN:VEVENT",
+          `UID:${escapeIcs(rem.id)}@carenote.local`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${escapeIcs(rem.title)}`,
+          `DESCRIPTION:${escapeIcs(rem.desc || "CareNote")}`,
+          "END:VEVENT"
+        ].join("\r\n");
+      }).join("\r\n");
+
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//CareNote//Smart Assistant//EN",
+        events,
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      downloadTextFile(`carenote-schedule-${ymd}.ics`, icsContent, "text/calendar;charset=utf-8");
+      showToast(t("exportIcsMsg"), "calendar-check");
+    }
+
     function renderAll() {
       renderProfile();
+      renderBriefing();
       renderKPIs();
       renderReminders();
       renderAlerts();
       renderScheduleView();
+      renderFocusTimer();
       if (activeView === "trends") {
         renderTrendsChart();
       }
@@ -2497,18 +4206,14 @@
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // Event Wiring
+    // Global Click Delegation
     document.addEventListener("click", (e) => {
-      const langBtn = e.target.closest('[data-action="toggle-lang"]');
-      if (langBtn) {
+      if (e.target.closest('[data-action="toggle-theme"]')) {
+        toggleTheme();
+        return;
+      }
+
+      if (e.target.closest('[data-action="toggle-lang"]')) {
         syncManualInputsToState();
         state.lang = state.lang === "vi" ? "en" : "vi";
         saveState();
@@ -2516,8 +4221,18 @@
         return;
       }
 
-      const openOnbBtn = e.target.closest('[data-action="open-onboarding"]');
-      if (openOnbBtn) {
+      if (e.target.closest('[data-action="request-notify"]')) {
+        requestNotificationPermission();
+        return;
+      }
+
+      const scrollTrigger = e.target.closest("[data-scroll-target]");
+      if (scrollTrigger) {
+        smoothScrollBounceTo(scrollTrigger.getAttribute("data-scroll-target"));
+        return;
+      }
+
+      if (e.target.closest('[data-action="open-onboarding"]')) {
         document.getElementById("onbName").value = state.profile.name || "";
         document.getElementById("onbBirthYear").value = String(state.profile.birthYear || 2009);
         document.getElementById("onbCustomRole").value = state.profile.customRole || "";
@@ -2530,22 +4245,13 @@
         return;
       }
 
-      const resetBtn = e.target.closest('[data-action="reset-all"]');
-      if (resetBtn) {
-        if (confirm(t("resetConfirm"))) {
-          localStorage.removeItem(STORAGE_KEY);
-          state = createFreshState();
-          saveState();
-          populateBirthYears();
-          populateCptClasses();
-          applyTranslations();
-          document.getElementById("onboardingModal").classList.add("active");
-        }
+      if (e.target.closest('[data-action="reset-all"]')) {
+        document.getElementById("confirmResetModal").classList.add("active");
         return;
       }
 
       if (e.target.closest('[data-action="go-add"]')) {
-        switchView("add");
+        switchView("add", "#view-add .card");
         return;
       }
 
@@ -2560,6 +4266,14 @@
         return;
       }
 
+      const briefBtn = e.target.closest("[data-briefing]");
+      if (briefBtn) {
+        state.briefingMode = briefBtn.getAttribute("data-briefing");
+        saveState();
+        renderBriefing();
+        return;
+      }
+
       const filterBtn = e.target.closest(".chip-btn[data-filter]");
       if (filterBtn) {
         state.filter = filterBtn.getAttribute("data-filter");
@@ -2570,18 +4284,8 @@
 
       const waterAddBtn = e.target.closest("[data-water-add]");
       if (waterAddBtn) {
-        const id = waterAddBtn.getAttribute("data-water-add");
-        const rem = state.reminders.find((r) => r.id === id);
-        if (rem) {
-          const goal = rem.waterGoal || 1500;
-          rem.waterMl = Math.min(goal, (rem.waterMl || 0) + 250);
-          if (rem.waterMl >= goal) {
-            rem.done = true;
-          }
-          saveState();
-          renderKPIs();
-          renderReminders();
-        }
+        const totalNow = addWaterAmount(250);
+        showToast(state.lang === "en" ? `Water updated: ${totalNow} ml` : `Đã uống +250ml (Tổng: ${totalNow} ml)`, "droplets");
         return;
       }
 
@@ -2591,12 +4295,11 @@
         const rem = state.reminders.find((r) => r.id === id);
         if (rem) {
           rem.done = !rem.done;
-          if (rem.kind === "water") {
-            rem.waterMl = rem.done ? (rem.waterGoal || 1500) : 0;
-          }
+          if (rem.kind === "water") rem.waterMl = rem.done ? (rem.waterGoal || 1500) : 0;
           saveState();
           renderKPIs();
           renderReminders();
+          renderBriefing();
         }
         return;
       }
@@ -2608,6 +4311,7 @@
         saveState();
         renderKPIs();
         renderReminders();
+        renderBriefing();
         return;
       }
 
@@ -2659,6 +4363,46 @@
         return;
       }
 
+      const routineDayBtn = e.target.closest("[data-routine-day]");
+      if (routineDayBtn) {
+        state.schedule.routineActiveDay = routineDayBtn.getAttribute("data-routine-day");
+        editingRoutineId = null;
+        document.getElementById("routineActivityInput").value = "";
+        document.getElementById("btnSaveRoutineItem").textContent = t("btnAddActivity");
+        document.getElementById("btnCancelRoutineEdit").style.display = "none";
+        saveState();
+        renderRoutineListPanel();
+        return;
+      }
+
+      const editRoutineBtn = e.target.closest("[data-edit-routine]");
+      if (editRoutineBtn) {
+        const id = editRoutineBtn.getAttribute("data-edit-routine");
+        const dKey = state.schedule.routineActiveDay || "daily";
+        const item = (state.schedule.listSchedule[dKey] || []).find((x) => x.id === id);
+        if (item) {
+          editingRoutineId = item.id;
+          document.getElementById("routineStartInput").value = item.start;
+          document.getElementById("routineEndInput").value = item.end;
+          document.getElementById("routineActivityInput").value = item.title;
+          document.getElementById("btnSaveRoutineItem").textContent = t("btnUpdateActivity");
+          document.getElementById("btnCancelRoutineEdit").style.display = "inline-flex";
+          smoothScrollBounceTo("#routineForm");
+        }
+        return;
+      }
+
+      const delRoutineBtn = e.target.closest("[data-del-routine]");
+      if (delRoutineBtn) {
+        const id = delRoutineBtn.getAttribute("data-del-routine");
+        const dKey = state.schedule.routineActiveDay || "daily";
+        state.schedule.listSchedule[dKey] = (state.schedule.listSchedule[dKey] || []).filter((x) => x.id !== id);
+        saveState();
+        renderRoutineListPanel();
+        showToast(t("routineDeletedMsg"), "trash-2");
+        return;
+      }
+
       if (e.target.closest("#btnSyncManualDayReminders")) {
         syncManualInputsToState();
         const dKey = state.schedule.manualActiveDay || "2";
@@ -2683,15 +4427,15 @@
         });
 
         if (!addedCount) {
-          alert(t("noManualPeriodsMsg").replace("{day}", dayLabel));
+          showToast(t("noManualPeriodsMsg").replace("{day}", dayLabel), "alert-circle");
           return;
         }
-
         saveState();
         renderKPIs();
         renderReminders();
-        alert(t("addedManualScheduleMsg").replace("{day}", dayLabel));
-        switchView("dashboard");
+        renderBriefing();
+        showToast(t("addedManualScheduleMsg").replace("{day}", dayLabel), "calendar-plus");
+        switchView("dashboard", "#todayRemindersCard");
         return;
       }
 
@@ -2716,8 +4460,100 @@
         saveState();
         renderKPIs();
         renderReminders();
-        alert(t("addedScheduleMsg").replace("{day}", dayLabel).replace("{cls}", cls));
-        switchView("dashboard");
+        renderBriefing();
+        showToast(t("addedScheduleMsg").replace("{day}", dayLabel).replace("{cls}", cls), "calendar-plus");
+        switchView("dashboard", "#todayRemindersCard");
+        return;
+      }
+
+      if (e.target.closest("#btnSyncListSchedule")) {
+        const dKey = state.schedule.routineActiveDay || "daily";
+        const dayLabel = t("dayNames")[dKey] || dKey;
+        const items = state.schedule.listSchedule[dKey] || [];
+        if (!items.length) {
+          showToast(t("noRoutineDayMsg"), "alert-circle");
+          return;
+        }
+        items.forEach((item, idx) => {
+          state.reminders.push({
+            id: `rt-sync-${dKey}-${idx}-${Date.now()}`,
+            title: `${item.title}`,
+            desc: `${dayLabel} · ${item.start} - ${item.end}`,
+            category: "habit",
+            time: item.start || "08:00",
+            done: false,
+            isDefault: false
+          });
+        });
+        saveState();
+        renderKPIs();
+        renderReminders();
+        renderBriefing();
+        showToast(t("syncedRoutineMsg").replace("{n}", String(items.length)).replace("{day}", dayLabel), "calendar-plus");
+        switchView("dashboard", "#todayRemindersCard");
+        return;
+      }
+
+      const sampleBtn = e.target.closest(".assistant-sample");
+      if (sampleBtn) {
+        const cmd = state.lang === "en" ? sampleBtn.getAttribute("data-sample-en") : sampleBtn.getAttribute("data-sample");
+        document.getElementById("assistantInput").value = cmd;
+        processAssistantCommand(cmd);
+        return;
+      }
+
+      const quickBtn = e.target.closest("[data-quick-action]");
+      if (quickBtn) {
+        const act = quickBtn.getAttribute("data-quick-action");
+        if (act === "eye-20") {
+          setTimerPreset("eye-20");
+          toggleTimerRun();
+          smoothScrollBounceTo("#focusTimerCard");
+        } else if (act === "focus-25") {
+          setTimerPreset("focus-25");
+          toggleTimerRun();
+          smoothScrollBounceTo("#focusTimerCard");
+        } else if (act === "water-250") {
+          const totalNow = addWaterAmount(250);
+          showToast(state.lang === "en" ? `Water updated: ${totalNow} ml` : `Đã uống +250ml (Tổng: ${totalNow} ml)`, "droplets");
+        } else if (act === "add-stretch") {
+          state.reminders.push({
+            id: `stretch-${Date.now()}`,
+            title: state.lang === "en" ? "3-min neck & shoulder stretch" : "Giãn cơ cổ vai 3 phút",
+            desc: state.lang === "en" ? "Mood recovery break" : "Thư giãn giảm mỏi cơ",
+            category: "habit",
+            time: "15:30",
+            done: false,
+            isDefault: false
+          });
+          saveState();
+          renderKPIs();
+          renderReminders();
+          showToast(t("savedReminderMsg"), "sparkles");
+          smoothScrollBounceTo("#todayRemindersCard");
+        } else if (act === "add-sleep") {
+          state.reminders.push({
+            id: `sleep-early-${Date.now()}`,
+            title: state.lang === "en" ? "Wind down & sleep early" : "Nghỉ ngơi & đi ngủ sớm",
+            desc: state.lang === "en" ? "Target bedtime 22:00" : "Mục tiêu ngủ trước 22:00",
+            category: "sleep",
+            time: "22:00",
+            done: false,
+            isDefault: false
+          });
+          saveState();
+          renderKPIs();
+          renderReminders();
+          showToast(t("savedReminderMsg"), "moon");
+          smoothScrollBounceTo("#todayRemindersCard");
+        }
+        return;
+      }
+
+      const timerPresetBtn = e.target.closest("[data-timer-preset]");
+      if (timerPresetBtn) {
+        setTimerPreset(timerPresetBtn.getAttribute("data-timer-preset"));
+        return;
       }
     });
 
@@ -2733,6 +4569,7 @@
       }
     });
 
+    // Specific Listeners
     document.getElementById("hamburgerBtn").addEventListener("click", () => {
       document.getElementById("sidebar").classList.toggle("collapsed");
     });
@@ -2762,7 +4599,28 @@
       saveState();
 
       document.getElementById("onboardingModal").classList.remove("active");
+      updateTopbarForView();
       renderAll();
+      showToast(state.lang === "en" ? `Welcome, ${nameVal}!` : `Chào mừng ${nameVal} đến với CareNote!`, "sparkles");
+    });
+
+    document.getElementById("btnCancelReset").addEventListener("click", () => {
+      document.getElementById("confirmResetModal").classList.remove("active");
+    });
+
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      document.getElementById("confirmResetModal").classList.remove("active");
+      const currentTheme = state.theme;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      state = createFreshState();
+      state.theme = currentTheme;
+      saveState();
+      populateBirthYears();
+      populateCptClasses();
+      applyTranslations();
+      document.getElementById("onboardingModal").classList.add("active");
+      showToast(t("resetDoneMsg"), "rotate-ccw");
     });
 
     document.getElementById("sleepHoursInput").addEventListener("input", (e) => {
@@ -2776,27 +4634,10 @@
       const energy = activeMood ? parseInt(activeMood.getAttribute("data-mood"), 10) : 3;
       const note = document.getElementById("checkinNote").value.trim();
 
-      const now = new Date();
-      const label = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")} #${state.logs.length + 1}`;
-
-      state.logs.push({
-        dateLabel: label,
-        sleepHours,
-        energy,
-        note
-      });
-      if (state.logs.length > 7) {
-        state.logs = state.logs.slice(-7);
-      }
-
       document.getElementById("checkinNote").value = "";
-      saveState();
-      renderKPIs();
-      renderAlerts();
-      if (activeView === "trends") {
-        renderTrendsChart();
-      }
-      alert(t("savedCheckinMsg"));
+      recordCheckinEntry(sleepHours, energy, note);
+      showToast(t("savedCheckinMsg"), "moon-star");
+      smoothScrollBounceTo("#alertsCard");
     });
 
     document.getElementById("cptClassSelect").addEventListener("change", (e) => {
@@ -2809,7 +4650,51 @@
       syncManualInputsToState();
       saveState();
       renderManualScheduleTable();
-      alert(t("savedScheduleMsg"));
+      showToast(t("savedScheduleMsg"), "check");
+    });
+
+    document.getElementById("routineForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const start = document.getElementById("routineStartInput").value || "07:30";
+      const end = document.getElementById("routineEndInput").value || "08:15";
+      const title = document.getElementById("routineActivityInput").value.trim();
+      if (!title) return;
+      if (start === end || end < start) {
+        showToast(t("routineTimeInvalid"), "alert-circle");
+        return;
+      }
+
+      const dKey = state.schedule.routineActiveDay || "daily";
+      state.schedule.listSchedule = normalizeListSchedule(state.schedule.listSchedule);
+
+      if (editingRoutineId) {
+        const idx = state.schedule.listSchedule[dKey].findIndex((x) => x.id === editingRoutineId);
+        if (idx >= 0) {
+          state.schedule.listSchedule[dKey][idx] = { id: editingRoutineId, start, end, title };
+        }
+        editingRoutineId = null;
+        document.getElementById("btnSaveRoutineItem").textContent = t("btnAddActivity");
+        document.getElementById("btnCancelRoutineEdit").style.display = "none";
+      } else {
+        state.schedule.listSchedule[dKey].push({
+          id: `rt-${dKey}-${Date.now()}`,
+          start,
+          end,
+          title
+        });
+      }
+
+      document.getElementById("routineActivityInput").value = "";
+      saveState();
+      renderRoutineListPanel();
+      showToast(t("routineSavedMsg"), "check-circle-2");
+    });
+
+    document.getElementById("btnCancelRoutineEdit").addEventListener("click", () => {
+      editingRoutineId = null;
+      document.getElementById("routineActivityInput").value = "";
+      document.getElementById("btnSaveRoutineItem").textContent = t("btnAddActivity");
+      document.getElementById("btnCancelRoutineEdit").style.display = "none";
     });
 
     document.getElementById("addReminderForm").addEventListener("submit", (e) => {
@@ -2832,13 +4717,120 @@
       saveState();
       renderKPIs();
       renderReminders();
-      switchView("dashboard");
+      renderBriefing();
+      showToast(t("savedReminderMsg"), "plus-circle");
+      switchView("dashboard", "#todayRemindersCard");
+    });
+
+    document.getElementById("assistantForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("assistantInput");
+      processAssistantCommand(inp.value);
+      inp.value = "";
+    });
+
+    document.getElementById("btnVoiceInput").addEventListener("click", startVoiceAssistant);
+
+    document.getElementById("btnFocusToggle").addEventListener("click", toggleTimerRun);
+    document.getElementById("btnFocusReset").addEventListener("click", () => setTimerPreset(timerConfig.mode));
+
+    document.getElementById("btnCarryOver").addEventListener("click", () => {
+      const pending = state.reminders.filter((r) => !r.done);
+      if (!pending.length) {
+        showToast(t("carryOverNone"), "check-circle-2");
+        return;
+      }
+      pending.forEach((r) => {
+        if (!r.isDefault) r.time = "08:00";
+      });
+      saveState();
+      renderReminders();
+      renderBriefing();
+      showToast(t("carryOverDone").replace("{n}", String(pending.length)), "calendar-arrow-up");
+    });
+
+    document.getElementById("btnTestNotify").addEventListener("click", () => {
+      const target = state.reminders.find((r) => !r.done) || state.reminders[0];
+      if (target) showDueBanner(target);
+    });
+
+    document.getElementById("btnDueComplete").addEventListener("click", () => {
+      const banner = document.getElementById("dueReminderBanner");
+      const dueId = banner.getAttribute("data-due-id");
+      const rem = state.reminders.find((r) => r.id === dueId);
+      if (rem) {
+        rem.done = true;
+        if (rem.kind === "water") rem.waterMl = rem.waterGoal || 1500;
+        saveState();
+        renderKPIs();
+        renderReminders();
+        renderBriefing();
+        showToast(`${t("btnDone")}: ${rem.title}`, "check-circle-2");
+      }
+      banner.classList.remove("active");
+    });
+
+    document.getElementById("btnDueSnooze").addEventListener("click", () => {
+      const banner = document.getElementById("dueReminderBanner");
+      const dueId = banner.getAttribute("data-due-id");
+      const rem = state.reminders.find((r) => r.id === dueId);
+      if (rem) {
+        const d = new Date(Date.now() + 10 * 60 * 1000);
+        rem.time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        rem.snoozeUntil = Date.now() + 10 * 60 * 1000;
+        saveState();
+        renderReminders();
+        showToast(t("snoozedMsg").replace("{title}", rem.title), "clock");
+      }
+      banner.classList.remove("active");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", exportJsonBackup);
+    document.getElementById("btnExportIcs").addEventListener("click", exportIcsCalendar);
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || typeof parsed !== "object" || !parsed.profile) {
+            throw new Error("Invalid backup");
+          }
+          const fresh = createFreshState();
+          const mergedSchedule = { ...fresh.schedule, ...(parsed.schedule || {}) };
+          mergedSchedule.manualGrid = normalizeManualGrid(mergedSchedule.manualGrid);
+          mergedSchedule.listSchedule = normalizeListSchedule(mergedSchedule.listSchedule);
+
+          state = {
+            ...fresh,
+            ...parsed,
+            profile: { ...fresh.profile, ...(parsed.profile || {}) },
+            schedule: mergedSchedule,
+            reminders: Array.isArray(parsed.reminders) ? parsed.reminders : fresh.reminders,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+          saveState();
+          populateBirthYears();
+          populateCptClasses();
+          applyTranslations();
+          showToast(t("importJsonOk"), "upload");
+        } catch (err) {
+          showToast(t("importJsonErr"), "alert-triangle");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
     });
 
     // Boot
     populateBirthYears();
     populateCptClasses();
     applyTranslations();
+    fetchWeather();
+    setInterval(checkDueReminders, 20000);
     if (!state.onboarded) {
       document.getElementById("onboardingModal").classList.add("active");
     }
