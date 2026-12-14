@@ -3,1847 +3,2845 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareNote – Trợ lý nhắc lịch sức khỏe &amp; thói quen cá nhân</title>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN (Flat vector icons) -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#F0FDFA',
-              100: '#CCFBF1',
-              600: '#0D9488',
-              700: '#0F766E',
-              800: '#115E59',
-            },
-          },
-        },
-      },
-    };
-  </script>
+  <title>CareNote — Nhắc lịch &amp; Theo dõi thói quen sức khỏe</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <style>
-    *, *::before, *::after {
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-muted: #eef2f6;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(203, 213, 225, 0.65);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --accent-text: #0f766e;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-glass: 0 8px 24px -6px rgba(15, 23, 42, 0.07);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --sidebar-w: 248px;
+      --sidebar-collapsed-w: 76px;
+    }
+
+    * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      background-color: #F8FAFC;
-      color: #0F172A;
-      font-family: 'Inter', sans-serif;
+
+    html {
+      font-size: 16px;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Typography & Layout co giãn linh hoạt theo kích thước cửa sổ */
-    .fluid-title {
-      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-      line-height: 1.3;
-    }
-    .fluid-container {
-      width: 100%;
-      max-width: 1320px;
-      margin-inline: auto;
-      padding-inline: clamp(0.75rem, 2.5vw, 1.5rem);
-    }
-
-    /* Lưới thống kê tự động thích ứng từ 320px đến màn hình rộng */
-    .adaptive-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
-      gap: 0.5rem;
+    body {
+      font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: -0.008em;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(15, 118, 110, 0.06), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(2, 132, 199, 0.05), transparent 38%);
+      color: var(--text-primary);
+      overflow-x: clip;
+      min-height: 100vh;
     }
 
-    /* Lưới cảnh báo tự động co giãn */
-    .adaptive-alerts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-      gap: 0.75rem;
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      letter-spacing: inherit;
+      color: inherit;
     }
 
-    /* Tùy chỉnh thanh trượt phẳng */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
+    button {
       cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: 999px;
-      background: #E2E8F0;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      margin-top: -6px;
-      background-color: #0D9488;
-      height: 18px;
-      width: 18px;
-      border-radius: 999px;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
-    }
-    input[type="range"]::-moz-range-track {
-      height: 6px;
-      border-radius: 999px;
-      background: #E2E8F0;
-    }
-    input[type="range"]::-moz-range-thumb {
-      background-color: #0D9488;
-      height: 18px;
-      width: 18px;
-      border-radius: 999px;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition:
+        transform 220ms var(--spring-bounce),
+        background-color 180ms var(--spring-smooth),
+        border-color 180ms var(--spring-smooth),
+        box-shadow 180ms var(--spring-smooth),
+        color 180ms var(--spring-smooth);
     }
 
-    /* Tối ưu vùng cuộn bộ lọc ngang mượt mà trên cửa sổ hẹp */
-    .no-scrollbar::-webkit-scrollbar {
+    button:active {
+      transform: scale(0.94);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke-width: 2;
+    }
+
+    .icon-sm {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke-width: 2;
+    }
+
+    .flag-svg {
+      width: 20px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Onboarding Screen */
+    .onboarding-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 3vw, 24px);
+      z-index: 90;
+      overflow-y: auto;
+    }
+
+    .onboarding-backdrop.active {
+      display: flex;
+      animation: fadeGlassIn 260ms var(--spring-smooth);
+    }
+
+    @keyframes fadeGlassIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes viewPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .onboarding-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: clamp(20px, 4vw, 32px);
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+      max-height: 92dvh;
+      overflow-y: auto;
+      animation: viewPopIn 320ms var(--spring-bounce);
+    }
+
+    .onboarding-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .onboarding-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 240ms var(--spring-bounce);
+    }
+
+    .brand-mark:hover {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .onboarding-title {
+      font-size: clamp(1.3rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .onboarding-sub {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 200ms var(--spring-bounce);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 8px;
+    }
+
+    .role-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: left;
+      min-width: 0;
+    }
+
+    .role-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .role-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+      transform: scale(1.01);
+    }
+
+    .age-hint {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      min-height: 18px;
+    }
+
+    .default-preview-box {
+      background: rgba(248, 250, 252, 0.88);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .default-preview-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .default-preview-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .default-preview-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-primary);
+    }
+
+    /* Language Switcher Pill with Flags */
+    .lang-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--glass-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lang-toggle-btn:hover {
+      background: #ffffff;
+      border-color: var(--accent);
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      transition:
+        width 280ms var(--spring-bounce),
+        padding 280ms var(--spring-bounce);
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed-w);
+      padding: 18px 10px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 16px;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .sidebar-brand-text {
+      min-width: 0;
+      overflow: hidden;
+      transition: opacity 180ms ease, max-width 260ms var(--spring-smooth);
+      max-width: 180px;
+    }
+
+    .sidebar.collapsed .sidebar-brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .user-card-details {
+      opacity: 0;
+      max-width: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sidebar-brand-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .sidebar-brand-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .sidebar.collapsed .nav-item {
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+      transition: opacity 180ms ease, max-width 260ms var(--spring-smooth);
+    }
+
+    .nav-item:hover {
+      background: rgba(241, 245, 249, 0.85);
+      color: var(--text-primary);
+      transform: translateX(2px);
+    }
+
+    .sidebar.collapsed .nav-item:hover {
+      transform: scale(1.05);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: rgba(15, 118, 110, 0.18);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(203, 213, 225, 0.55);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-card {
+      background: rgba(248, 250, 252, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sidebar.collapsed .user-card {
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .user-card-details {
+      min-width: 0;
+      max-width: 165px;
+      transition: opacity 180ms ease, max-width 260ms var(--spring-smooth);
+    }
+
+    .user-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glass Topbar so content & text scroll visibly underneath */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(244, 246, 249, 0.68);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      padding: 10px clamp(14px, 3vw, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .hamburger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+      background: #ffffff;
+      border-color: var(--accent);
+      transform: scale(1.04);
+    }
+
+    .topbar-titles {
+      min-width: 0;
+    }
+
+    .page-title {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(14px, 3vw, 24px) clamp(14px, 3vw, 28px) 92px;
+    }
+
+    .view-section {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    .view-section.active {
+      display: block;
+      animation: viewPopIn 280ms var(--spring-bounce);
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 2.2vw, 20px);
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+      transition: transform 220ms var(--spring-bounce), box-shadow 220ms var(--spring-smooth);
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .today-reminders-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .today-reminders-card .reminder-list {
+      flex: 1;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .main-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    /* Reminder items */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .reminder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reminder-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 220ms var(--spring-bounce), border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .reminder-item:hover {
+      transform: translateY(-1px);
+      border-color: #cbd5e1;
+    }
+
+    .reminder-item.done {
+      background: #f8fafc;
+      opacity: 0.85;
+    }
+
+    .reminder-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #ffffff;
+    }
+
+    .check-btn:hover {
+      border-color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    .check-btn.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .reminder-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+      word-break: break-word;
+    }
+
+    .reminder-item.done .reminder-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .reminder-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .reminder-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .badge-teal {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .reminder-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .water-bar-wrap {
+      margin-top: 8px;
+      background: #e2e8f0;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      max-width: 260px;
+    }
+
+    .water-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 320ms var(--spring-bounce);
+    }
+
+    /* Check-in & Alerts */
+    .mood-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mood-btn {
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .mood-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      transform: scale(1.04);
+    }
+
+    .alert-box {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .alert-box.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert-box.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .alert-box.ok {
+      background: var(--ok-bg);
+      border-color: #a7f3d0;
+      color: var(--ok-text);
+    }
+
+    /* Add Reminder Form */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    /* Schedule / Timetable */
+    .day-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .day-tab-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .day-tab-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .day-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.2);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+    }
+
+    table.tkb-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.88rem;
+    }
+
+    table.tkb-table.manual-tkb-table {
+      min-width: 340px;
+    }
+
+    table.tkb-table th,
+    table.tkb-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.tkb-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table.tkb-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tkb-period-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .tkb-empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .manual-schedule-wrap.with-divider {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .schedule-helper-text {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .manual-schedule-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .manual-period-input {
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+
+    /* Trends */
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Bottom Navigation for narrow/mobile viewports */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-top: 1px solid var(--glass-border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+      justify-content: space-around;
+      gap: 4px;
+    }
+
+    .bottom-nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 500;
+      min-width: 0;
+    }
+
+    .bottom-nav-btn span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+      transform: translateY(-2px);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .main-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .sidebar {
+        display: none;
+      }
+
+      .bottom-nav {
+        display: flex;
+      }
+
+      .page-subtitle {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .reminder-item {
+        flex-direction: column;
+      }
+
+      .reminder-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .lang-toggle-btn .lang-label {
+        display: none;
+      }
+
+      .manual-schedule-actions {
+        width: 100%;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+  <!-- Flag SVG Symbols -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="flag-vn" viewBox="0 0 30 20">
+      <rect width="30" height="20" fill="#da251d" />
+      <polygon points="15,4.2 16.9,10.1 23.1,10.1 18.1,13.7 20,19.6 15,16 10,19.6 11.9,13.7 6.9,10.1 13.1,10.1" fill="#ffff00" />
+    </symbol>
+    <symbol id="flag-us" viewBox="0 0 30 20">
+      <rect width="30" height="20" fill="#ffffff" />
+      <rect y="0" width="30" height="1.54" fill="#b22234" />
+      <rect y="3.08" width="30" height="1.54" fill="#b22234" />
+      <rect y="6.15" width="30" height="1.54" fill="#b22234" />
+      <rect y="9.23" width="30" height="1.54" fill="#b22234" />
+      <rect y="12.31" width="30" height="1.54" fill="#b22234" />
+      <rect y="15.38" width="30" height="1.54" fill="#b22234" />
+      <rect y="18.46" width="30" height="1.54" fill="#b22234" />
+      <rect width="12.5" height="10.77" fill="#3c3b6e" />
+      <circle cx="2.5" cy="2.2" r="0.85" fill="#ffffff" />
+      <circle cx="6.25" cy="2.2" r="0.85" fill="#ffffff" />
+      <circle cx="10" cy="2.2" r="0.85" fill="#ffffff" />
+      <circle cx="4.35" cy="5.3" r="0.85" fill="#ffffff" />
+      <circle cx="8.15" cy="5.3" r="0.85" fill="#ffffff" />
+      <circle cx="2.5" cy="8.4" r="0.85" fill="#ffffff" />
+      <circle cx="6.25" cy="8.4" r="0.85" fill="#ffffff" />
+      <circle cx="10" cy="8.4" r="0.85" fill="#ffffff" />
+    </symbol>
+  </svg>
 
-  <!-- Toast thông báo gọn nhẹ thay thế alert() -->
-  <div id="toastContainer" class="fixed bottom-16 lg:bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- ======================================================================= -->
-  <!-- MÀN HÌNH 1: THIẾT LẬP HỒ SƠ LẦN ĐẦU (ONBOARDING / FIRST-TIME SETUP)    -->
-  <!-- ======================================================================= -->
-  <div id="onboardingView" class="hidden min-h-screen flex-1 flex items-center justify-center p-3 sm:p-6">
-    <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 space-y-6">
-      <!-- Logo & Tiêu đề -->
-      <div class="space-y-2">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="heart-pulse" class="w-6 h-6 stroke-[2.2]"></i>
+  <!-- First-Time Onboarding Modal -->
+  <div id="onboardingModal" class="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+    <div class="onboarding-card">
+      <div class="onboarding-top-bar">
+        <div class="onboarding-brand">
+          <div class="brand-mark">
+            <i data-lucide="heart-pulse" class="icon-svg"></i>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xl font-bold tracking-tight text-slate-900">CareNote</span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Thiết lập lần đầu</span>
-            </div>
-            <p class="text-xs text-slate-500">Trợ lý nhắc lịch sức khỏe &amp; thói quen cá nhân</p>
-          </div>
+          <span>CareNote</span>
         </div>
-        <p class="text-xs sm:text-sm text-slate-600 pt-2 leading-relaxed">
-          Chào mừng bạn đến với <strong>CareNote</strong>. Hãy thiết lập nhanh thông tin cá nhân để hệ thống khởi tạo 3 thói quen nền tảng và điều chỉnh gợi ý phù hợp với độ tuổi của bạn.
-        </p>
+        <button type="button" class="lang-toggle-btn" data-action="toggle-lang" aria-label="Switch language">
+          <svg class="flag-svg" id="onbFlagIcon"><use href="#flag-us"></use></svg>
+          <span class="lang-label" id="onbLangLabel">EN</span>
+        </button>
       </div>
 
-      <!-- Form thiết lập hồ sơ -->
-      <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)" class="space-y-4">
-        <!-- Họ và tên -->
-        <div>
-          <label for="onboardName" class="block text-xs font-semibold text-slate-700 mb-1.5">
-            Họ và tên của bạn <span class="text-red-600">*</span>
-          </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
-              <i data-lucide="user" class="w-4 h-4"></i>
-            </span>
-            <input
-              id="onboardName"
-              type="text"
-              required
-              maxlength="60"
-              placeholder="Ví dụ: Nguyễn Minh Anh"
-              class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-            />
+      <h1 id="onbTitle" class="onboarding-title" data-i18n="onbTitle">Thiết lập hồ sơ CareNote lần đầu</h1>
+      <p class="onboarding-sub" data-i18n="onbSub">Nhập thông tin cơ bản để cá nhân hóa lịch nhắc thói quen và thời khóa biểu phù hợp với bạn.</p>
+
+      <form id="onboardingForm">
+        <div class="form-group">
+          <label for="onbName" class="form-label" data-i18n="lblName">Họ và tên</label>
+          <input id="onbName" type="text" class="form-input" required placeholder="Ví dụ: Khánh Nguyễn" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="lblRole">Vai trò của bạn</label>
+          <div class="role-grid" id="onbRoleGrid">
+            <button type="button" class="role-btn active" data-role="student">
+              <i data-lucide="graduation-cap" class="icon-sm"></i>
+              <span data-i18n="roleStudent">Học sinh</span>
+            </button>
+            <button type="button" class="role-btn" data-role="parent">
+              <i data-lucide="users" class="icon-sm"></i>
+              <span data-i18n="roleParent">Phụ huynh</span>
+            </button>
+            <button type="button" class="role-btn" data-role="working">
+              <i data-lucide="briefcase" class="icon-sm"></i>
+              <span data-i18n="roleWorking">Người đi làm</span>
+            </button>
+            <button type="button" class="role-btn" data-role="senior">
+              <i data-lucide="shield-check" class="icon-sm"></i>
+              <span data-i18n="roleSenior">Người lớn tuổi / Gia đình</span>
+            </button>
+            <button type="button" class="role-btn" data-role="other">
+              <i data-lucide="sparkles" class="icon-sm"></i>
+              <span data-i18n="roleOther">Khác</span>
+            </button>
+          </div>
+          <div id="onbCustomRoleWrap" style="display:none; margin-top:8px;">
+            <input id="onbCustomRole" type="text" class="form-input" placeholder="Nhập vai trò khác..." />
           </div>
         </div>
 
-        <!-- Vai trò -->
-        <div class="space-y-2">
-          <label class="block text-xs font-semibold text-slate-700">
-            Vai trò hiện tại <span class="text-red-600">*</span>
-          </label>
-          <div id="roleOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" data-role="Học sinh" onclick="selectOnboardingRole('Học sinh')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
-              <span>Học sinh</span>
-            </button>
-            <button type="button" data-role="Phụ huynh" onclick="selectOnboardingRole('Phụ huynh')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-              <span>Phụ huynh</span>
-            </button>
-            <button type="button" data-role="Người đi làm" onclick="selectOnboardingRole('Người đi làm')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
-              <span>Người đi làm</span>
-            </button>
-            <button type="button" data-role="Người lớn tuổi / Thành viên gia đình" onclick="selectOnboardingRole('Người lớn tuổi / Thành viên gia đình')" class="role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <i data-lucide="heart-handshake" class="w-4 h-4 shrink-0"></i>
-              <span>Người lớn tuổi / Gia đình</span>
-            </button>
-            <button type="button" data-role="Khác" onclick="selectOnboardingRole('Khác')" class="role-option-btn sm:col-span-2 flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors">
-              <i data-lucide="pen-line" class="w-4 h-4 shrink-0"></i>
-              <span>Khác (tự nhập vai trò)</span>
-            </button>
-          </div>
-
-          <!-- Ô nhập tùy chỉnh khi chọn "Khác" -->
-          <div id="customRoleWrapper" class="hidden pt-1">
-            <input
-              id="onboardCustomRole"
-              type="text"
-              maxlength="50"
-              placeholder="Nhập vai trò của bạn (ví dụ: Sinh viên, Giáo viên...)"
-              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600 focus:bg-white"
-            />
-          </div>
+        <div class="form-group">
+          <label for="onbBirthYear" class="form-label" data-i18n="lblBirthYear">Năm sinh</label>
+          <select id="onbBirthYear" class="form-select"></select>
+          <div id="onbAgeHint" class="age-hint"></div>
         </div>
 
-        <!-- Năm sinh & Hiển thị tuổi ước tính -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="onboardBirthYear" class="text-xs font-semibold text-slate-700">
-              Năm sinh <span class="text-red-600">*</span>
-            </label>
-            <span id="estimatedAgeBadge" class="text-xs font-medium text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-100">
-              Ước tính: 16 tuổi
-            </span>
-          </div>
-          <select
-            id="onboardBirthYear"
-            onchange="updateEstimatedAgePreview()"
-            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-          >
-            <!-- Render options từ 1940 đến 2020 bằng JS -->
-          </select>
-          <p id="ageAdvicePreview" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-            Gợi ý theo độ tuổi: Khuyến nghị ngủ 8–10 giờ/ngày, nghỉ mắt định kỳ khi học tập và uống đủ 1,5L nước.
-          </p>
+        <div class="default-preview-box">
+          <div class="default-preview-title" data-i18n="defaultRemindersTitle">3 lịch nhắc mặc định khởi tạo sẵn</div>
+          <ul class="default-preview-list">
+            <li><i data-lucide="eye" class="icon-sm"></i> <span data-i18n="defEyeShort">Nghỉ mắt 5 phút theo quy tắc 20-20-20</span></li>
+            <li><i data-lucide="droplets" class="icon-sm"></i> <span data-i18n="defWaterShort">Uống đủ 1,5L nước mỗi ngày (+250ml/lần)</span></li>
+            <li><i data-lucide="moon" class="icon-sm"></i> <span data-i18n="defSleepShort">Ngừng dùng màn hình và chuẩn bị đi ngủ</span></li>
+          </ul>
         </div>
 
-        <!-- Cam kết khởi tạo sạch -->
-        <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-start gap-2.5 text-xs text-slate-600">
-          <i data-lucide="shield-check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
-          <span>
-            Dữ liệu được lưu cục bộ trên trình duyệt của bạn, bắt đầu từ 0 ngày lịch sử thực tế kèm 3 lịch nhắc chăm sóc sức khỏe cơ bản.
-          </span>
-        </div>
-
-        <button
-          type="submit"
-          class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors"
-        >
-          <span>Bắt đầu sử dụng CareNote</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <button type="submit" class="btn-primary" style="width:100%;">
+          <i data-lucide="arrow-right" class="icon-svg"></i>
+          <span data-i18n="btnStartCareNote">Bắt đầu sử dụng CareNote</span>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MÀN HÌNH 2: GIAO DIỆN ỨNG DỤNG CHÍNH (MAIN WORKSPACE)                   -->
-  <!-- ======================================================================= -->
-  <div id="mainAppView" class="hidden flex-1 flex flex-col pb-16 lg:pb-0">
-
-    <!-- Header thích ứng mọi kích thước cửa sổ -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="fluid-container py-3 flex flex-wrap items-center justify-between gap-2.5">
-        <!-- Brand Logo phẳng -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="heart-pulse" class="w-5 h-5 stroke-[2.2]"></i>
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-mark">
+            <i data-lucide="heart-pulse" class="icon-svg"></i>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-base sm:text-lg font-bold tracking-tight text-slate-900">CareNote</span>
-              <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Cá nhân</span>
-            </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Trợ lý sức khỏe &amp; thói quen</p>
+          <div class="sidebar-brand-text">
+            <div class="sidebar-brand-name">CareNote</div>
+            <div class="sidebar-brand-tag" data-i18n="brandTag">Nhắc lịch &amp; Thói quen</div>
           </div>
         </div>
 
-        <!-- Thông tin hồ sơ người dùng & Các nút hành động co giãn thông minh -->
-        <div class="flex flex-wrap items-center gap-2 ml-auto">
-          <!-- Thẻ thông tin người dùng hiện tại -->
-          <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 max-w-full">
-            <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
-            <div class="text-xs truncate">
-              <span id="headerUserName" class="font-semibold text-slate-900">--</span>
-              <span class="text-slate-400 mx-1">•</span>
-              <span id="headerUserMeta" class="text-slate-600">--</span>
-            </div>
-          </div>
-
-          <!-- Nút chỉnh sửa hồ sơ -->
-          <button
-            onclick="openEditProfileModal()"
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors shrink-0"
-            title="Chỉnh sửa thông tin hồ sơ"
-          >
-            <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-500"></i>
-            <span class="hidden md:inline">Chỉnh sửa hồ sơ</span>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <i data-lucide="layout-dashboard" class="icon-svg"></i>
+            <span class="nav-label" data-i18n="navDashboard">Hôm nay</span>
           </button>
-
-          <!-- Nút đặt lại toàn bộ dữ liệu (quay về màn hình thiết lập lần đầu) -->
-          <button
-            onclick="openResetAllModal()"
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-white text-red-700 border border-slate-200 hover:bg-red-50 hover:border-red-200 transition-colors shrink-0"
-            title="Xóa toàn bộ dữ liệu và quay lại màn hình thiết lập lần đầu"
-          >
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Đặt lại toàn bộ dữ liệu</span>
+          <button type="button" class="nav-item" data-view="schedule">
+            <i data-lucide="calendar-days" class="icon-svg"></i>
+            <span class="nav-label" data-i18n="navSchedule">Thời khóa biểu</span>
           </button>
-        </div>
+          <button type="button" class="nav-item" data-view="add">
+            <i data-lucide="plus-circle" class="icon-svg"></i>
+            <span class="nav-label" data-i18n="navAdd">Thêm lịch nhắc</span>
+          </button>
+          <button type="button" class="nav-item" data-view="trends">
+            <i data-lucide="trending-up" class="icon-svg"></i>
+            <span class="nav-label" data-i18n="navTrends">Xu hướng &amp; Cảnh báo</span>
+          </button>
+        </nav>
       </div>
-    </header>
 
-    <!-- Layout chính: Sidebar điều hướng trên màn hình rộng (lg+) + Nội dung co giãn -->
-    <div class="flex-1 fluid-container py-5 sm:py-6 flex flex-col lg:flex-row gap-6 items-start">
-
-      <!-- Sidebar điều hướng cho Desktop / Cửa sổ rộng (>= 1024px) -->
-      <aside class="hidden lg:flex flex-col w-56 shrink-0 sticky top-20 space-y-2 bg-white rounded-2xl border border-slate-200 p-3">
-        <div class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Điều hướng nhanh
-        </div>
-        <button onclick="scrollToSection('sectionAlerts')" data-nav="sectionAlerts" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
-          <i data-lucide="activity" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span>Cảnh báo &amp; Xu hướng</span>
-        </button>
-        <button onclick="scrollToSection('sectionReminders')" data-nav="sectionReminders" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
-          <i data-lucide="bell-ring" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span>Lịch nhắc hôm nay</span>
-        </button>
-        <button onclick="scrollToSection('sectionJournal')" data-nav="sectionJournal" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
-          <i data-lucide="notebook-pen" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span>Nhật ký hôm nay</span>
-        </button>
-        <button onclick="scrollToSection('sectionChart')" data-nav="sectionChart" class="nav-link-desktop flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left">
-          <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span>Biểu đồ 7 ngày</span>
-        </button>
-
-        <div class="pt-2 mt-2 border-t border-slate-100 px-2.5 py-1.5">
-          <p class="text-[11px] text-slate-400 leading-relaxed" id="sidebarAgeTip">
-            Mục tiêu ngủ khuyến nghị được cá nhân hóa theo năm sinh của bạn.
-          </p>
-        </div>
-      </aside>
-
-      <!-- Khu vực nội dung chính (min-w-0 ngăn tràn ngang tuyệt đối) -->
-      <main class="flex-1 min-w-0 w-full space-y-5 sm:space-y-6">
-
-        <!-- Lời chào & Ngày hiện tại -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="min-w-0">
-            <p id="greetingText" class="text-xs sm:text-sm font-medium text-brand-700 truncate">Xin chào</p>
-            <h1 class="fluid-title font-bold text-slate-900 tracking-tight">Bảng theo dõi sức khỏe &amp; thói quen hôm nay</h1>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="sidebarAvatar" class="user-avatar">C</div>
+          <div class="user-card-details">
+            <div id="sidebarUserName" class="user-name">—</div>
+            <div id="sidebarUserMeta" class="user-meta">—</div>
           </div>
-          <div class="inline-flex items-center gap-2 text-xs text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200 self-start shrink-0">
-            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
-            <span id="currentDateLabel">--</span>
+        </div>
+        <button type="button" class="btn-ghost" data-action="open-onboarding" style="justify-content:flex-start;">
+          <i data-lucide="user-cog" class="icon-sm"></i>
+          <span class="nav-label" data-i18n="btnEditProfile">Sửa hồ sơ</span>
+        </button>
+        <button type="button" class="btn-ghost" data-action="reset-all" style="justify-content:flex-start; color:#b91c1c;">
+          <i data-lucide="rotate-ccw" class="icon-sm"></i>
+          <span class="nav-label" data-i18n="btnResetData">Đặt lại dữ liệu</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Glass Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="Toggle navigation">
+            <i data-lucide="menu" class="icon-svg"></i>
+          </button>
+          <div class="topbar-titles">
+            <div id="topPageTitle" class="page-title" data-i18n="navDashboard">Hôm nay</div>
+            <div id="topPageSub" class="page-subtitle" data-i18n="topSubDefault">Theo dõi thói quen hằng ngày &amp; trạng thái cá nhân</div>
           </div>
         </div>
 
-        <!-- PHẦN 1: CẢNH BÁO & PHÂN TÍCH XU HƯỚNG THỰC TẾ -->
-        <section id="sectionAlerts" aria-labelledby="trend-alert-heading" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 scroll-mt-20">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                <i data-lucide="activity" class="w-4 h-4"></i>
+        <div class="topbar-actions">
+          <button type="button" class="lang-toggle-btn" data-action="toggle-lang" aria-label="Toggle Vietnamese / English">
+            <svg class="flag-svg" id="topFlagIcon"><use href="#flag-us"></use></svg>
+            <span class="lang-label" id="topLangLabel">EN</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpiCompletion">Hoàn thành hôm nay</div>
+              <div id="kpiCompletionVal" class="kpi-value">0/3</div>
+              <div id="kpiCompletionSub" class="kpi-sub">0% hoàn thành</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpiWater">Lượng nước hôm nay</div>
+              <div id="kpiWaterVal" class="kpi-value">0 / 1,500 ml</div>
+              <div id="kpiWaterSub" class="kpi-sub">Mục tiêu 1,500 ml</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpiSleep">Giấc ngủ ghi nhận</div>
+              <div id="kpiSleepVal" class="kpi-value">—</div>
+              <div id="kpiSleepSub" class="kpi-sub">Chưa ghi nhật ký</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpiAlerts">Cảnh báo xu hướng</div>
+              <div id="kpiAlertsVal" class="kpi-value">0</div>
+              <div id="kpiAlertsSub" class="kpi-sub">Chưa có dữ liệu chuỗi</div>
+            </div>
+          </div>
+
+          <div class="main-grid-2">
+            <!-- Today's Reminders -->
+            <div class="card today-reminders-card">
+              <div class="card-header-row">
+                <h2 class="card-title">
+                  <i data-lucide="check-square" class="icon-svg" style="color:var(--accent)"></i>
+                  <span data-i18n="todayRemindersTitle">Lịch nhắc hôm nay</span>
+                </h2>
+                <div class="filter-row">
+                  <button type="button" class="chip-btn active" data-filter="all" data-i18n="filterAll">Tất cả</button>
+                  <button type="button" class="chip-btn" data-filter="pending" data-i18n="filterPending">Chưa xong</button>
+                  <button type="button" class="chip-btn" data-filter="done" data-i18n="filterDone">Đã xong</button>
+                </div>
               </div>
-              <div class="min-w-0">
-                <h2 id="trend-alert-heading" class="text-sm font-semibold text-slate-900">Cảnh báo &amp; Phân tích xu hướng</h2>
-                <p class="text-xs text-slate-500">Tổng hợp từ dữ liệu thực tế bạn đã ghi nhận</p>
+              <div id="reminderList" class="reminder-list"></div>
+              <div class="card-footer-actions">
+                <button type="button" class="btn-primary" data-action="go-add">
+                  <i data-lucide="plus" class="icon-sm"></i>
+                  <span data-i18n="btnNewReminder">Tạo lịch nhắc</span>
+                </button>
               </div>
             </div>
-            <span id="overallStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-center shrink-0">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>Chờ ghi nhận hôm nay</span>
-            </span>
-          </div>
 
-          <!-- Danh sách thẻ cảnh báo động -->
-          <div id="alertsList" class="mt-4 adaptive-alerts-grid">
-            <!-- Render bằng JS -->
+            <!-- Quick Check-in & Smart Alerts -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="card">
+                <h2 class="card-title" style="margin-bottom:12px;">
+                  <i data-lucide="moon-star" class="icon-svg" style="color:var(--accent)"></i>
+                  <span data-i18n="checkinTitle">Nhật ký giấc ngủ &amp; trạng thái</span>
+                </h2>
+                <form id="checkinForm">
+                  <div class="form-group">
+                    <label for="sleepHoursInput" class="form-label">
+                      <span data-i18n="lblSleepHours">Số giờ ngủ</span>: <strong id="sleepHoursDisplay">7.5</strong> <span data-i18n="hoursUnit">giờ</span>
+                    </label>
+                    <input id="sleepHoursInput" type="range" min="3" max="12" step="0.5" value="7.5" style="width:100%; accent-color:var(--accent);" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" data-i18n="lblEnergy">Mức năng lượng (1–5)</label>
+                    <div class="mood-row" id="moodRow">
+                      <button type="button" class="mood-btn" data-mood="1">1</button>
+                      <button type="button" class="mood-btn" data-mood="2">2</button>
+                      <button type="button" class="mood-btn active" data-mood="3">3</button>
+                      <button type="button" class="mood-btn" data-mood="4">4</button>
+                      <button type="button" class="mood-btn" data-mood="5">5</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="checkinNote" class="form-label" data-i18n="lblNote">Ghi chú ngắn</label>
+                    <input id="checkinNote" type="text" class="form-input" placeholder="..." />
+                  </div>
+
+                  <button type="submit" class="btn-primary" style="width:100%;">
+                    <i data-lucide="save" class="icon-sm"></i>
+                    <span data-i18n="btnSaveCheckin">Lưu nhật ký hôm nay</span>
+                  </button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title" style="margin-bottom:10px;">
+                  <i data-lucide="bell-ring" class="icon-svg" style="color:var(--accent)"></i>
+                  <span data-i18n="alertsCardTitle">Cảnh báo sớm</span>
+                </h2>
+                <div id="dashboardAlerts"></div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- PHẦN 2: LƯỚI 2 CỘT CO GIÃN (LỊCH NHẮC + NHẬT KÝ & BIỂU ĐỒ) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+        <!-- VIEW 2: SCHEDULE / TIMETABLE -->
+        <section id="view-schedule" class="view-section">
+          <div class="card" style="margin-bottom:16px;">
+            <h2 class="card-title" style="margin-bottom:12px;">
+              <i data-lucide="calendar-days" class="icon-svg" style="color:var(--accent)"></i>
+              <span data-i18n="scheduleTitle">Thời khóa biểu</span>
+            </h2>
 
-          <!-- CỘT LỊCH NHẮC HÔM NAY (7/12 trên màn hình rất rộng, full trên màn hình hẹp/vừa) -->
-          <section id="sectionReminders" class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 min-w-0 scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="min-w-0">
-                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <i data-lucide="bell-ring" class="w-4 h-4 text-brand-600 shrink-0"></i>
-                  <span>Lịch nhắc hôm nay</span>
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Thao tác 1 chạm để ghi nhận tuân thủ thói quen</p>
+            <div id="studentSchoolBox" style="display:none;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" data-i18n="askCpt">Bạn có phải học sinh Trường THPT Chuyên Nguyễn Trãi không?</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btnCptYes" class="chip-btn" data-i18n="yesCpt">Có, tôi học Chuyên Nguyễn Trãi</button>
+                  <button type="button" id="btnCptNo" class="chip-btn" data-i18n="noCpt">Không, tôi nhập thủ công</button>
+                </div>
               </div>
-              <button
-                id="toggleAddFormBtn"
-                onclick="toggleAddReminderForm()"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors shrink-0"
-              >
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Thêm lịch nhắc</span>
-              </button>
+
+              <div id="cptClassSelectWrap" style="display:none; margin-top:16px; margin-bottom:0;" class="form-group">
+                <label for="cptClassSelect" class="form-label" data-i18n="selectClassLabel">Chọn lớp của bạn (TKB Số 7 — áp dụng từ 07/12/2026)</label>
+                <select id="cptClassSelect" class="form-select" style="max-width:260px;"></select>
+              </div>
             </div>
 
-            <!-- Form thêm / sửa lịch nhắc -->
-            <form id="reminderForm" onsubmit="handleSaveReminder(event)" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-4 space-y-3">
-              <input type="hidden" id="editingReminderId" value="" />
-              <div class="flex items-center justify-between">
-                <span id="reminderFormTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tạo lịch nhắc mới</span>
-                <button type="button" onclick="toggleAddReminderForm(false)" class="text-slate-400 hover:text-slate-600 p-1">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+            <div id="customScheduleEditor" class="manual-schedule-wrap" style="display:none;">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title" style="font-size:0.98rem;" data-i18n="manualScheduleTitle">Thời khóa biểu tự nhập</h3>
+                  <p class="schedule-helper-text" data-i18n="customScheduleLabel">Chọn thứ và điền môn học / hoạt động cho từng tiết</p>
+                </div>
+                <div class="manual-schedule-actions">
+                  <button type="button" id="btnSyncManualDayReminders" class="btn-secondary">
+                    <i data-lucide="calendar-plus" class="icon-sm"></i>
+                    <span data-i18n="btnAddDayToReminders">Thêm lịch ngày này vào Hôm nay</span>
+                  </button>
+                  <button type="button" id="btnSaveCustomSchedule" class="btn-primary">
+                    <i data-lucide="check" class="icon-sm"></i>
+                    <span data-i18n="btnSaveSchedule">Lưu thời khóa biểu</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="sm:col-span-2">
-                  <label for="remTitle" class="block text-xs font-medium text-slate-700 mb-1">Tên lịch nhắc <span class="text-red-600">*</span></label>
-                  <input
-                    id="remTitle"
-                    type="text"
-                    required
-                    placeholder="Ví dụ: Uống Vitamin D3 sau ăn sáng"
-                    class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-                  />
-                </div>
+              <div id="manualDayTabs" class="day-tabs"></div>
 
-                <div>
-                  <label for="remCategory" class="block text-xs font-medium text-slate-700 mb-1">Phân loại</label>
-                  <select
-                    id="remCategory"
-                    class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-                  >
-                    <option value="habit">Thói quen sinh hoạt</option>
-                    <option value="sleep">Giấc ngủ</option>
-                    <option value="medicine">Thuốc &amp; Bổ sung</option>
+              <div class="table-scroll">
+                <table class="tkb-table manual-tkb-table">
+                  <thead>
+                    <tr>
+                      <th style="width:110px;" data-i18n="colPeriod">Tiết</th>
+                      <th data-i18n="colSubject">Môn học / Hoạt động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manualTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="cptTimetableDisplay" class="card" style="display:none;">
+            <div class="card-header-row">
+              <div>
+                <h3 id="tkbClassHeading" class="card-title"></h3>
+                <p class="schedule-helper-text" data-i18n="tkbSourceNote">Nguồn: Thời khóa biểu Số 7 (Chính thức) — THPT Chuyên Nguyễn Trãi (từ 07/12/2026)</p>
+              </div>
+              <button type="button" id="btnSyncDayReminders" class="btn-secondary">
+                <i data-lucide="calendar-plus" class="icon-sm"></i>
+                <span data-i18n="btnAddDayToReminders">Thêm lịch ngày này vào Hôm nay</span>
+              </button>
+            </div>
+            <div id="tkbDayTabs" class="day-tabs"></div>
+            <div class="table-scroll">
+              <table class="tkb-table">
+                <thead>
+                  <tr>
+                    <th style="width:110px;" data-i18n="colPeriod">Tiết</th>
+                    <th data-i18n="colSubject">Môn học / Hoạt động</th>
+                  </tr>
+                </thead>
+                <tbody id="tkbTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: ADD REMINDER -->
+        <section id="view-add" class="view-section">
+          <div class="card" style="max-width:680px;">
+            <h2 class="card-title" style="margin-bottom:14px;">
+              <i data-lucide="plus-circle" class="icon-svg" style="color:var(--accent)"></i>
+              <span data-i18n="addFormTitle">Tạo lịch nhắc mới</span>
+            </h2>
+            <form id="addReminderForm">
+              <div class="form-group">
+                <label for="remTitle" class="form-label" data-i18n="lblRemTitle">Tên lịch nhắc</label>
+                <input id="remTitle" type="text" class="form-input" required placeholder="Ví dụ: Giãn cơ cổ vai sau 60 phút học" />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="remCategory" class="form-label" data-i18n="lblRemCategory">Danh mục</label>
+                  <select id="remCategory" class="form-select">
+                    <option value="habit" data-i18n="catHabit">Thói quen sinh hoạt</option>
+                    <option value="medication" data-i18n="catMed">Thuốc &amp; Bổ sung</option>
+                    <option value="sleep" data-i18n="catSleep">Giấc ngủ</option>
+                    <option value="study" data-i18n="catStudy">Học tập &amp; Thời khóa biểu</option>
                   </select>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label for="remTime" class="block text-xs font-medium text-slate-700 mb-1">Giờ nhắc</label>
-                    <input
-                      id="remTime"
-                      type="time"
-                      value="08:00"
-                      required
-                      class="w-full px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-                    />
-                  </div>
-                  <div>
-                    <label for="remFreq" class="block text-xs font-medium text-slate-700 mb-1">Tần suất</label>
-                    <select
-                      id="remFreq"
-                      class="w-full px-2.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-                    >
-                      <option value="Hằng ngày">Hằng ngày</option>
-                      <option value="Ngày học / làm việc">Ngày học / làm việc</option>
-                      <option value="Cuối tuần">Cuối tuần</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label for="remNote" class="block text-xs font-medium text-slate-700 mb-1">Ghi chú hướng dẫn (tùy chọn)</label>
-                  <input
-                    id="remNote"
-                    type="text"
-                    placeholder="Ví dụ: Thực hiện đều đặn mỗi ngày"
-                    class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-                  />
+                <div class="form-group">
+                  <label for="remTime" class="form-label" data-i18n="lblRemTime">Khung giờ</label>
+                  <input id="remTime" type="time" class="form-input" value="20:00" />
                 </div>
               </div>
 
-              <div class="flex items-center justify-end gap-2 pt-1">
-                <button type="button" onclick="toggleAddReminderForm(false)" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100">
-                  Hủy
+              <div class="form-group">
+                <label for="remDesc" class="form-label" data-i18n="lblRemDesc">Mô tả / Hướng dẫn ngắn</label>
+                <input id="remDesc" type="text" class="form-input" placeholder="..." />
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn-primary">
+                  <i data-lucide="check" class="icon-sm"></i>
+                  <span data-i18n="btnCreateReminder">Lưu lịch nhắc</span>
                 </button>
-                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-brand-600 text-white hover:bg-brand-700">
-                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                  <span>Lưu lịch nhắc</span>
-                </button>
+                <button type="button" class="btn-secondary" data-action="go-dashboard" data-i18n="btnCancel">Hủy</button>
               </div>
             </form>
-
-            <!-- Thanh tiến độ hoàn thành trong ngày -->
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
-              <div class="flex items-center justify-between text-xs mb-2 gap-2">
-                <span class="font-medium text-slate-700">Tiến độ hoàn thành hôm nay</span>
-                <span id="todayProgressText" class="font-semibold text-brand-700 shrink-0">0/3 việc (0%)</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div id="todayProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <!-- Bộ lọc nhanh co giãn không tràn -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Lọc lịch nhắc">
-              <button onclick="setFilter('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
-                Tất cả
-              </button>
-              <button onclick="setFilter('habit')" data-filter="habit" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
-                Thói quen sinh hoạt
-              </button>
-              <button onclick="setFilter('sleep')" data-filter="sleep" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
-                Giấc ngủ
-              </button>
-              <button onclick="setFilter('medicine')" data-filter="medicine" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors">
-                Thuốc &amp; Bổ sung
-              </button>
-            </div>
-
-            <!-- Danh sách thẻ nhắc nhở -->
-            <div id="remindersList" class="space-y-2.5">
-              <!-- Render bằng JS -->
-            </div>
-          </section>
-
-          <!-- CỘT NHẬT KÝ & BIỂU ĐỒ (5/12 trên màn hình rất rộng) -->
-          <div class="xl:col-span-5 space-y-5 sm:space-y-6 min-w-0">
-
-            <!-- Card Nhật ký nhanh hôm nay -->
-            <section id="sectionJournal" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 scroll-mt-20">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="notebook-pen" class="w-4 h-4 text-brand-600 shrink-0"></i>
-                    <span>Nhật ký nhanh hôm nay</span>
-                  </h2>
-                  <p class="text-xs text-slate-500 mt-0.5">Ghi nhận thực tế trong ngày để cập nhật biểu đồ</p>
-                </div>
-                <span id="journalSavedTag" class="hidden inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100 shrink-0">
-                  <i data-lucide="check-circle-2" class="w-3 h-3"></i>
-                  <span>Đã lưu hôm nay</span>
-                </span>
-              </div>
-
-              <!-- Số giờ ngủ đêm qua -->
-              <div class="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                <div class="flex items-center justify-between gap-2">
-                  <label for="sleepHoursRange" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <i data-lucide="moon" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
-                    <span>Thời lượng ngủ đêm qua</span>
-                  </label>
-                  <span id="sleepHoursDisplay" class="text-xs sm:text-sm font-bold text-brand-700 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 shrink-0">7.0 giờ</span>
-                </div>
-                <input
-                  id="sleepHoursRange"
-                  type="range"
-                  min="4.0"
-                  max="10.0"
-                  step="0.5"
-                  value="7.0"
-                  oninput="updateSleepDisplay(this.value)"
-                  class="w-full"
-                />
-                <div class="flex justify-between text-[11px] text-slate-400">
-                  <span>4.0h</span>
-                  <span id="recommendedSleepHint">Khuyến nghị: 7.0h+</span>
-                  <span>10.0h</span>
-                </div>
-              </div>
-
-              <!-- Mức năng lượng / Tâm trạng hôm nay -->
-              <div class="space-y-2">
-                <label class="block text-xs font-semibold text-slate-700">Mức năng lượng &amp; thể trạng hôm nay</label>
-                <div id="energySelector" class="grid grid-cols-5 gap-1 sm:gap-1.5">
-                  <!-- Render 5 nút bằng JS -->
-                </div>
-              </div>
-
-              <!-- Ghi chú nhanh -->
-              <div class="space-y-1.5">
-                <label for="journalNoteInput" class="block text-xs font-semibold text-slate-700">Ghi chú trong ngày (tùy chọn)</label>
-                <textarea
-                  id="journalNoteInput"
-                  rows="2"
-                  placeholder="Ghi lại cảm nhận sức khỏe, giấc ngủ hoặc lưu ý hôm nay..."
-                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600 resize-none"
-                ></textarea>
-              </div>
-
-              <button
-                onclick="saveTodayJournal()"
-                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors"
-              >
-                <i data-lucide="save" class="w-4 h-4"></i>
-                <span>Lưu nhật ký hôm nay</span>
-              </button>
-            </section>
-
-            <!-- Card Biểu đồ xu hướng 7 ngày (trạng thái thực tế, không dữ liệu ảo) -->
-            <section id="sectionChart" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 scroll-mt-20">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600 shrink-0"></i>
-                    <span>Biểu đồ theo dõi 7 ngày</span>
-                  </h2>
-                  <p id="recordedDaysSubtext" class="text-xs text-slate-500 mt-0.5">0/7 ngày đã ghi nhận dữ liệu thực tế</p>
-                </div>
-                <span id="recordedCountPill" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
-                  0 ngày
-                </span>
-              </div>
-
-              <!-- Chỉ số trung bình thực tế -->
-              <div class="adaptive-stats-grid">
-                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
-                  <p class="text-[11px] text-slate-500">Giờ ngủ TB</p>
-                  <p id="avgSleepStat" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">--</p>
-                </div>
-                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
-                  <p class="text-[11px] text-slate-500">Hoàn thành</p>
-                  <p id="avgAdherenceStat" class="text-sm sm:text-base font-bold text-brand-700 mt-0.5">0%</p>
-                </div>
-                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
-                  <p class="text-[11px] text-slate-500">Năng lượng</p>
-                  <p id="avgEnergyStat" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">--</p>
-                </div>
-              </div>
-
-              <!-- Trạng thái trống thực tế khi chưa có ngày nào lưu nhật ký -->
-              <div id="emptyChartPlaceholder" class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center space-y-2">
-                <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center mx-auto">
-                  <i data-lucide="line-chart" class="w-4 h-4"></i>
-                </div>
-                <p class="text-xs sm:text-sm font-semibold text-slate-800">Chưa có dữ liệu nhật ký được ghi nhận</p>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                  Hãy hoàn thành lịch nhắc hoặc bấm <strong>"Lưu nhật ký hôm nay"</strong> ở phía trên để bắt đầu vẽ biểu đồ theo dõi thực tế của bạn.
-                </p>
-              </div>
-
-              <!-- Canvas Chart.js (hiển thị ngay khi có ít nhất 1 dữ liệu thực tế) -->
-              <div id="chartCanvasWrapper" class="hidden relative h-52 w-full">
-                <canvas id="sleepTrendChart"></canvas>
-              </div>
-            </section>
-
           </div>
-        </div>
+        </section>
 
-        <!-- Footer -->
-        <footer class="bg-white rounded-2xl border border-slate-200 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
-          <div class="font-medium text-slate-700">
-            CareNote – Dự án Cuộc thi Học sinh với ý tưởng khởi nghiệp 2026 | Trường THPT Chuyên Nguyễn Trãi
+        <!-- VIEW 4: TRENDS & ALERTS -->
+        <section id="view-trends" class="view-section">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header-row">
+              <h2 class="card-title">
+                <i data-lucide="trending-up" class="icon-svg" style="color:var(--accent)"></i>
+                <span data-i18n="trendsChartTitle">Xu hướng giấc ngủ &amp; hoàn thành lịch nhắc (7 ngày)</span>
+              </h2>
+              <span class="badge badge-teal" id="loggedDaysBadge">0 / 7 ngày có nhật ký</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="trendsChart"></canvas>
+            </div>
           </div>
-          <div>
-            Lưu ý: Ứng dụng hỗ trợ theo dõi lịch nhắc và thói quen sinh hoạt, không thay thế chẩn đoán hay tư vấn y tế chuyên môn.
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">
+              <i data-lucide="activity" class="icon-svg" style="color:var(--accent)"></i>
+              <span data-i18n="allAlertsTitle">Phân tích chuỗi &amp; cảnh báo</span>
+            </h2>
+            <div id="trendsAlertsList"></div>
           </div>
-        </footer>
+        </section>
       </main>
     </div>
-
-    <!-- Thanh điều hướng dưới cùng (Bottom Bar) tự động hiện trên màn hình hẹp (< 1024px) -->
-    <nav aria-label="Điều hướng di động" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 py-1.5 px-1">
-      <button onclick="scrollToSection('sectionAlerts')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
-        <i data-lucide="activity" class="w-4 h-4"></i>
-        <span>Xu hướng</span>
-      </button>
-      <button onclick="scrollToSection('sectionReminders')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
-        <i data-lucide="bell-ring" class="w-4 h-4"></i>
-        <span>Lịch nhắc</span>
-      </button>
-      <button onclick="scrollToSection('sectionJournal')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
-        <i data-lucide="notebook-pen" class="w-4 h-4"></i>
-        <span>Nhật ký</span>
-      </button>
-      <button onclick="scrollToSection('sectionChart')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-brand-700 hover:bg-slate-50">
-        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-        <span>Biểu đồ</span>
-      </button>
-    </nav>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MODAL 1: CHỈNH SỬA THÔNG TIN HỒ SƠ                                      -->
-  <!-- ======================================================================= -->
-  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-          <i data-lucide="user-cog" class="w-4 h-4 text-brand-600"></i>
-          <span>Chỉnh sửa hồ sơ cá nhân</span>
-        </h3>
-        <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <form onsubmit="handleEditProfileSubmit(event)" class="space-y-3">
-        <div>
-          <label for="editNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên <span class="text-red-600">*</span></label>
-          <input
-            id="editNameInput"
-            type="text"
-            required
-            maxlength="60"
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-          />
-        </div>
-
-        <div>
-          <label for="editRoleSelect" class="block text-xs font-semibold text-slate-700 mb-1">Vai trò</label>
-          <select
-            id="editRoleSelect"
-            onchange="toggleEditCustomRole()"
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-          >
-            <option value="Học sinh">Học sinh</option>
-            <option value="Phụ huynh">Phụ huynh</option>
-            <option value="Người đi làm">Người đi làm</option>
-            <option value="Người lớn tuổi / Thành viên gia đình">Người lớn tuổi / Thành viên gia đình</option>
-            <option value="Khác">Khác</option>
-          </select>
-        </div>
-
-        <div id="editCustomRoleWrapper" class="hidden">
-          <label for="editCustomRoleInput" class="block text-xs font-semibold text-slate-700 mb-1">Nhập vai trò cụ thể</label>
-          <input
-            id="editCustomRoleInput"
-            type="text"
-            maxlength="50"
-            placeholder="Ví dụ: Sinh viên, Giáo viên..."
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-          />
-        </div>
-
-        <div>
-          <label for="editBirthYearSelect" class="block text-xs font-semibold text-slate-700 mb-1">Năm sinh</label>
-          <select
-            id="editBirthYearSelect"
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-brand-600"
-          ></select>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditProfileModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50">
-            Hủy
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium text-white bg-brand-600 hover:bg-brand-700">
-            Lưu thay đổi
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 2: XÁC NHẬN ĐẶT LẠI TOÀN BỘ DỮ LIỆU (THAY THẾ confirm())          -->
-  <!-- ======================================================================= -->
-  <div id="resetAllModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-red-50 text-red-700 border border-red-200 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-        </div>
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Đặt lại toàn bộ dữ liệu?</h3>
-          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-            Hành động này sẽ xóa hồ sơ cá nhân, lịch nhắc và toàn bộ nhật ký đã lưu trên trình duyệt, đồng thời đưa ứng dụng về màn hình thiết lập lần đầu.
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button onclick="closeResetAllModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50">
-          Hủy bỏ
-        </button>
-        <button onclick="confirmResetAllData()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-white bg-red-700 hover:bg-red-800">
-          Xóa &amp; Tạo hồ sơ mới
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- Bottom Navigation for narrow/mobile viewports -->
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <button type="button" class="bottom-nav-btn active" data-view="dashboard">
+      <i data-lucide="layout-dashboard" class="icon-sm"></i>
+      <span data-i18n="navDashboard">Hôm nay</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="schedule">
+      <i data-lucide="calendar-days" class="icon-sm"></i>
+      <span data-i18n="navSchedule">TKB</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="add">
+      <i data-lucide="plus-circle" class="icon-sm"></i>
+      <span data-i18n="navAdd">Thêm</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="trends">
+      <i data-lucide="trending-up" class="icon-sm"></i>
+      <span data-i18n="navTrends">Xu hướng</span>
+    </button>
+  </nav>
 
   <script>
-    // =========================================================================
-    // 1. HẰNG SỐ & TRẠNG THÁI ỨNG DỤNG (KHÔNG DỮ LIỆU GIẢ LẬP)
-    // =========================================================================
-    const STORAGE_KEY = 'carenote_real_user_state_v2';
-    const CURRENT_YEAR = new Date().getFullYear();
+    const TKB_DATA = {"12T1":{"2":["TNHN1-Giang Tin","Tin học-Giang Tin","Hóa học-Xuân","Toán1-Sinh","Toán1-Sinh"],"3":["Toán-Duy","Toán-Duy","Sinh học-Nhung Si","GDĐP-Tỉnh","Ngữ văn-Ngọc"],"4":["Anh-Trang A","Sinh học-Nhung Si","Lịch sử-Thủy S","Vật lí-Mây","Vật lí-Mây"],"5":["GDQP-AN-Đông","Hóa học-Xuân","Anh-Trang A","Toán-Duy","Vật lí-Mây"],"6":["Toán-Duy","GDTC-Tuyền","TNHN2-Xuân","Anh-Trang A","Hóa học-Xuân"],"7":["GDTC-Tuyền","Tin học-Giang Tin","Ngữ văn-Ngọc","Ngữ văn-Ngọc","TNHN3-Giang Tin"]},"12T2":{"2":["TNHN1-Liên L","Anh-Mai A","Anh-Mai A","Toán-Hiệp","Tin học-Giang Tin"],"3":["Hóa học-Xuân","Hóa học-Xuân","Ngữ văn-Hà V","Toán-Hiệp","Toán-Hiệp"],"4":["Toán1-Hồi","Toán1-Hồi","Tin học-Giang Tin","GDTC-Tuyền","Sinh học-Nhung Si"],"5":["Anh-Mai A","Vật lí-Liên L","TNHN2-Xuân","Hóa học-Xuân","Sinh học-Nhung Si"],"6":["GDTC-Tuyền","GDĐP-Tỉnh","Lịch sử-Thủy S","Ngữ văn-Hà V","Ngữ văn-Hà V"],"7":["Vật lí-Liên L","Vật lí-Liên L","Toán1-Hồi","GDQP-AN-Đông","TNHN3-Liên L"]},"12Ti":{"2":["TNHN1-Thu Hà","Hóa học-Xuân","GDQP-AN-Đông","Tin học-Huệ Tin","Tin học-Huệ Tin"],"3":["GDTC-Tuyền","CD_Toan-Lục","Anh-H.Anh","Hóa học-Xuân","Sinh học-Nhung Si"],"4":["Ngữ văn-Thu Hà","Ngữ văn-Thu Hà","Sinh học-Nhung Si","Tin học-Huệ Tin","Tin học-Huệ Tin"],"5":["TNHN2-Xuân","GDTC-Tuyền","Vật lí-Mây","Vật lí-Mây","Toán-Duy"],"6":["GDĐP-Tỉnh","Toán-Duy","Toán-Duy","Vật lí-Mây","Lịch sử-Thủy S"],"7":["Anh-H.Anh","Anh-H.Anh","Ngữ văn-Thu Hà","Tin học-Huệ Tin","TNHN3-Thu Hà"]},"12L":{"2":["TNHN1-B.Vân","Hóa học-Phương A","Vật lí-Cường","Anh-B.Vân","Anh-B.Vân"],"3":["Ngữ văn-Thu Hà","Ngữ văn-Thu Hà","Anh-B.Vân","Vật lí 1-Mây","Vật lí 1-Mây"],"4":["CD_Toan-Mai","Vật lí-Cường","Vật lí-Cường","Sinh học-PhươngSi","Lịch sử-Thủy S"],"5":["Toán-Mai","Toán-Mai","GDQP-AN-Đông","Sinh học-PhươngSi","TNHN2-Xuân"],"6":["Hóa học-Phương A","Hóa học-Phương A","GDTC-Tuyền","Công nghệ-Thủy CN","Toán-Mai"],"7":["Công nghệ-Thủy CN","GDĐP-Tỉnh","GDTC-Tuyền","Ngữ văn-Thu Hà","TNHN3-B.Vân"]},"12H":{"2":["TNHN1-Phương A","GDQP-AN-Đông","Lịch sử-Phương S","Hóa học-Phương A","Hóa học-Phương A"],"3":["GDĐP-Tỉnh","Công nghệ-Thủy CN","GDTC-Tuyền","Sinh học-Nhung Si","TNHN2-Xuân"],"4":["Sinh học-Nhung Si","Vật lí-Mây","Toán-V.Thanh","Toán-V.Thanh","Ngữ văn-Thu Hà"],"5":["Anh-Trang A","CD_Toan-V.Thanh","Sinh học-Nhung Si","Hóa học 1-Quảng","Hóa học 1-Quảng"],"6":["Anh-Trang A","Anh-Trang A","Toán-V.Thanh","Hóa học-Phương A","Vật lí-Mây"],"7":["Ngữ văn-Thu Hà","Ngữ văn-Thu Hà","Công nghệ-Thủy CN","GDTC-Tuyền","TNHN3-Phương A"]},"12Si":{"2":["TNHN1-Hạnh H","Vật lí-Liên L","Công nghệ-Ngà","Sinh học-Chiến","Sinh học-Chiến"],"3":["Ngữ văn-Hà V","Ngữ văn-Hà V","Anh-Mai A","Anh-Mai A","Hóa học-Hạnh H"],"4":["Hóa học-Hạnh H","TNHN2-Hạnh H","Sinh học-Chiến","GDQP-AN-Đông","CD_Toan-V.Thanh"],"5":["GDĐP-Tỉnh","Anh-Mai A","Toán-V.Thanh","GDTC-Tuyền","Ngữ văn-Hà V"],"6":["Toán-V.Thanh","Toán-V.Thanh","Vật lí-Liên L","GDTC-Tuyền","Lịch sử-Phương S"],"7":["Hóa học-Hạnh H","Công nghệ-Ngà","Sinh học 1-Huệ Si","Sinh học 1-Huệ Si","TNHN3-Hạnh H"]},"12V":{"2":["TNHN1-Hồi","CD_Toan-Hồi","Vật lí-Hà L","Lịch sử-L.Vân","GDKTPL-LoanKT"],"3":["Công nghệ-PhươngSi","GDĐP-Tỉnh","GDKTPL-LoanKT","GDTC-Tuyền","Vật lí-Hà L"],"4":["GDTC-Tuyền","Lịch sử-L.Vân","Anh-Trang A","Toán-Hồi","Toán-Hồi"],"5":["Công nghệ-PhươngSi","Ngữ văn 1-Hà V","Ngữ văn 1-Hà V","Anh-Trang A","Địa lí-Hương Đ"],"6":["Ngữ văn-Nhiễu","Ngữ văn-Nhiễu","Anh-Trang A","TNHN2-Nhiễu","Địa lí-Hương Đ"],"7":["Ngữ văn-Nhiễu","Ngữ văn-Nhiễu","GDQP-AN-Đông","Toán-Hồi","TNHN3-Hồi"]},"12S":{"2":["TNHN1-Mai A","GDTC-Điệp","Tin học-Giang Tin","Lịch sử 1-Thanh S","Lịch sử 1-Thanh S"],"3":["Anh-Mai A","Anh-Mai A","Toán-Liên","Toán-Liên","CD_Van-Hằng V"],"4":["Sinh học-PhươngSi","GDTC-Điệp","GDQP-AN-Đông","Tin học-Giang Tin","GDKTPL-LoanKT"],"5":["Địa lí-Hương Đ","GDĐP-Tỉnh","TNHN2-Huyền V","Anh-Mai A","Ngữ văn-Huyền V"],"6":["Địa lí-Hương Đ","Toán-Liên","Sinh học-PhươngSi","Lịch sử-Quyên","Lịch sử-Quyên"],"7":["Ngữ văn-Huyền V","Ngữ văn-Huyền V","Địa lí-Hương Đ","GDKTPL-LoanKT","TNHN3-Mai A"]},"12Đ":{"2":["TNHN1-Nghiệp","Địa lí-Nghiệp","Ngữ văn-Ngọc","Ngữ văn-Ngọc","Anh-Mai A"],"3":["Tin học-Hằng Tin","CD_Van-Ngọc","Toán-Mai","Toán-Mai","Anh-Mai A"],"4":["GDQP-AN-Đông","Lịch sử-Hà A","GDKTPL-LoanKT","GDTC-Điệp","Sinh học-PhươngSi"],"5":["Địa lí-Nghiệp","Địa lí-Nghiệp","Sinh học-PhươngSi","Lịch sử-Hà A","Anh-Mai A"],"6":["Toán-Mai","GDTC-Điệp","GDĐP-Tỉnh","TNHN2-Ngọc","Ngữ văn-Ngọc"],"7":["Tin học-Hằng Tin","GDKTPL-LoanKT","Địa lí-Nghiệp","Địa lí-Nghiệp","TNHN3-Nghiệp"]},"12A":{"2":["TNHN1-Thu A","Ngữ văn-Thu Hà","GDTC-Điệp","GDKTPL-Tâm","Lịch sử-Quyên"],"3":["Toán-Hường","Toán-Hường","GDTC-Điệp","GDQP-AN-Đông","GDĐP-Tỉnh"],"4":["Anh1-Lương","Anh1-Lương","Ngữ văn-Thu Hà","Ngữ văn-Thu Hà","Toán-Hường"],"5":["Vật lí-Liên L","Công nghệ-Thủy CN","Địa lí-Hương Đ","Anh-Thu A","Anh-Thu A"],"6":["CD_Van-Hằng V","GDKTPL-Tâm","Công nghệ-Thủy CN","Địa lí-Hương Đ","Vật lí-Liên L"],"7":["CD_Toan-Hường","TNHN2-Thu A","Anh-Thu A","Vật lí-Liên L","TNHN3-Thu A"]},"12N":{"2":["TNHN1-Phương S","Nga1-Hè","Nga1-Hè","Toán-Hường","Toán-Hường"],"3":["GDKTPL-LoanKT","GDQP-AN-Đông","Toán-Hường","GDTC-Điệp","Ngữ văn-Hà V"],"4":["Ngữ văn-Hà V","Ngữ văn-Hà V","GDĐP-Tỉnh","Nga-Thắm N","Nga-Thắm N"],"5":["CD_Van-Hà V","Địa lí-Hương Đ","Vật lí-Liên L","GDTC-Điệp","TNHN2-Phương B"],"6":["Vật lí-Liên L","Vật lí-Liên L","Địa lí-Hương Đ","Lịch sử-Phương S","Công nghệ-Thủy CN"],"7":["Nga-Thắm N","CD_Toan-Hường","GDKTPL-LoanKT","Công nghệ-Thủy CN","TNHN3-Phương S"]},"12P":{"2":["TNHN1-Hường","TNHN2-Hạnh H","Toán-Hường","Lịch sử-Quyên","Ngữ văn-Huyền V"],"3":["Công nghệ-Thủy CN","CD_Van-Hằng V","Vật lí-Hà L","Pháp 1-Hg Vân","Địa lí-Liên Đ"],"4":["Pháp-Hương P","Pháp-Hương P","Vật lí-Hà L","CD_Toan-Hường","Địa lí-Liên Đ"],"5":["Công nghệ-Thủy CN","GDTC-Điệp","GDĐP-Tỉnh","GDQP-AN-Đông","Vật lí-Hà L"],"6":["Pháp-Hương P","Pháp-Hương P","GDKTPL-Tâm","Ngữ văn-Huyền V","Ngữ văn-Huyền V"],"7":["GDTC-Điệp","GDKTPL-Tâm","Toán-Hường","Toán-Hường","TNHN3-Hường"]},"11T1":{"2":["TNHN1-Thủy TD","Toán-Hiệp","Toán-Hiệp","Tin học-Giang Tin","Vật lí-Cường"],"3":["Toán1-Thảo","Toán1-Thảo","Sinh học-PhươngSi","TNHN2-P.Anh","Anh-H.Anh"],"4":["Vật lí-Cường","Ngữ văn-H.Hải","Ngữ văn-H.Hải","Lịch sử-L.Vân","Toán1-Thảo"],"5":["Vật lí-Cường","Ngữ văn-H.Hải","GDQP-AN-Điệp","Hóa học-Hưng H","Hóa học-Hưng H"],"6":["Sinh học-PhươngSi","GDTC-Thủy TD","Toán-Hiệp","Anh-H.Anh","Anh-H.Anh"],"7":["GDTC-Thủy TD","GDĐP-Kiên","Hóa học-Hưng H","Tin học-Giang Tin","TNHN3-Thủy TD"]},"11T2":{"2":["TNHN1-H.Vân","Toán-Sinh","GDTC-Thủy TD","Vật lí-Cường","Lịch sử-L.Vân"],"3":["Toán1-Yên","Vật lí-Cường","Vật lí-Cường","PhươngSi","PhươngSi"],"4":["Anh-P.Anh","GDTC-Thủy TD","Ngữ văn-H.Vân","Ngữ văn-H.Vân","Tin học-Giang Tin"],"5":["Anh-P.Anh","Anh-P.Anh","TNHN2-P.Anh","Toán1-Yên","Toán1-Yên"],"6":["Toán-Sinh","Toán-Sinh","GDĐP-Kiên","Hóa học-Hưng H","Hóa học-Hưng H"],"7":["Tin học-Giang Tin","Hóa học-Hưng H","GDQP-AN-Điệp","Ngữ văn-H.Vân","TNHN3-H.Vân"]},"11Ti":{"2":["TNHN1-HươngV","Ngữ văn-HươngV","Anh-P.Anh","HuyềnH","HuyềnH"],"3":["TNHN2-Huyền H","Lịch sử-L.Vân","Tin học-Bình","Vật lí-Phương L","Toán-Yên"],"4":["GDQP-AN-Điệp","Anh-P.Anh","Anh-P.Anh","GDTC-Thủy TD","GDĐP-Kiên"],"5":["CD_Toan-Yên","Công nghệ-Hạc","Vật lí-Phương L","Tin học-Bình","Tin học-Bình"],"6":["Vật lí-Phương L","Toán-Yên","Toán-Yên","Ngữ văn-HươngV","Ngữ văn-HươngV"],"7":["Tin học 1-Huệ Tin","Tin học 1-Huệ Tin","Công nghệ-Hạc","GDTC-Thủy TD","TNHN3-HươngV"]},"11L":{"2":["TNHN1-Huyền Si","Vật lí 1-N.Anh","Vật lí 1-N.Anh","GDTC-Thủy TD","Sinh học-Huyền Si"],"3":["CD_Toan-Lục","Hóa học-Huyền H","Ngữ văn-H.Hải","Ngữ văn-H.Hải","Anh-P.Anh"],"4":["Lịch sử-L.Vân","GDĐP-Kiên","Vật lí-Sơn","Ngữ văn-H.Hải","Anh-P.Anh"],"5":["Toán-Duy","Toán-Duy","Hóa học-Huyền H","Công nghệ-Hạc","Anh-P.Anh"],"6":["Vật lí-Sơn","Vật lí-Sơn","TNHN2-Huyền H","Hóa học-Huyền H","Toán-Duy"],"7":["Công nghệ-Hạc","GDTC-Thủy TD","Sinh học-Huyền Si","GDQP-AN-Điệp","TNHN3-Huyền Si"]},"11H":{"2":["TNHN1-Phương B","GDTC-Thủy TD","Hóa học 1-Phương B","Hóa học 1-Phương B","TNHN2-Phương B"],"3":["Vật lí-Cường","GDQP-AN-Điệp","Lịch sử-L.Vân","Anh-H.Anh","Toán-V.Thanh"],"4":["Toán-V.Thanh","Toán-V.Thanh","Sinh học-PhươngSi","Tin học-Chi Loan","Vật lí-Cường"],"5":["CD_Toan-V.Thanh","Hóa học-Quảng","Vật lí-Cường","Anh-H.Anh","Anh-H.Anh"],"6":["GDTC-Thủy TD","Ngữ văn-HươngV","Tin học-Chi Loan","Sinh học-PhươngSi","GDĐP-Kiên"],"7":["Hóa học-Quảng","Hóa học-Quảng","Ngữ văn-HươngV","Ngữ văn-HươngV","TNHN3-Phương B"]},"11Si":{"2":["TNHN1-Hạc","Sinh học-Huyền Si","Sinh học-Huyền Si","Ngữ văn-HươngV","Ngữ văn-HươngV"],"3":["Anh-Giang A","Anh-Giang A","Vật lí-Phương L","Hóa học-Huyền H","Hóa học-Huyền H"],"4":["Sinh học 1-Chiến","Sinh học 1-Chiến","Toán-Thảo","Toán-Thảo","Lịch sử-L.Vân"],"5":["GDQP-AN-Điệp","Hóa học-Huyền H","CD_Toan-Thảo","Vật lí-Phương L","Công nghệ-Hạc"],"6":["Toán-Thảo","TNHN2-Huyền H","Ngữ văn-HươngV","GDTC-Thủy TD","Anh-Giang A"],"7":["GDĐP-Kiên","Sinh học-Huyền Si","GDTC-Thủy TD","Công nghệ-Hạc","TNHN3-Hạc"]},"11V":{"2":["TNHN1-Trang V","Địa lí-Hằng Đ","Anh-Liên A","GDTC-Việt","Ngữ văn-Trang V"],"3":["Địa lí-Hằng Đ","Ngữ văn 1-H.Hải","Tin học-Chi Loan","GDTC-Việt","Toán-Mai"],"4":["GDĐP-Kiên","Tin học-Chi Loan","GDKTPL-Thu KT","Toán-Mai","Toán-Mai"],"5":["TNHN2-Lương","Lịch sử-Nga S","Ngữ văn 1-H.Hải","Ngữ văn 1-H.Hải","Vật lí-Phương L"],"6":["GDQP-AN-Điệp","CD_Toan-Mai","Anh-Liên A","Anh-Liên A","Vật lí-Phương L"],"7":["Ngữ văn-Trang V","Ngữ văn-Trang V","Địa lí-Hằng Đ","GDKTPL-Thu KT","TNHN3-Trang V"]},"11S":{"2":["TNHN1-Ngọc","Địa lí-Nga Đ","Hóa học-Chúc","TNHN2-Chúc","Ngữ văn-Ngọc"],"3":["Anh-H.Anh","GDTC-Việt","Ngữ văn-Ngọc","Ngữ văn-Ngọc","Tin học-Chi Loan"],"4":["Toán-Thảo","Toán-Thảo","Lịch sử-Nga S","Lịch sử-Nga S","GDKTPL-Thu KT"],"5":["GDTC-Việt","Anh-H.Anh","GDĐP-Kiên","Hóa học-Chúc","Toán-Thảo"],"6":["Anh-H.Anh","CD_Van-Ngọc","CD_Toan-Thảo","GDQP-AN-Điệp","Tin học-Chi Loan"],"7":["GDKTPL-Thu KT","Lịch sử 1-Phương S","Lịch sử 1-Phương S","Địa lí-Nga Đ","TNHN3-Ngọc"]},"11Đ":{"2":["TNHN1-Nga Đ","Ngữ văn-Trang V","Ngữ văn-Trang V","Địa lí-Nga Đ","Hóa học-Chúc"],"3":["GDQP-AN-Điệp","Tin học-Chi Loan","Anh-Giang A","Toán-Q.Nga","Toán-Q.Nga"],"4":["CD_Van-H.Vân","GDTC-Việt","Địa lý 1-Kiên","Địa lý 1-Kiên","Tin học-Chi Loan"],"5":["Toán-Q.Nga","GDĐP-Kiên","Hóa học-Chúc","Lịch sử-Nga S","TNHN2-Chúc"],"6":["GDTC-Việt","GDKTPL-Thu KT","Anh-Giang A","Anh-Giang A","CD_Toan-Q.Nga"],"7":["Địa lí-Nga Đ","Địa lí-Nga Đ","GDKTPL-Thu KT","Ngữ văn-Trang V","TNHN3-Nga Đ"]},"11A":{"2":["TNHN1-Loan CD","Anh-B.Vân","Ngữ văn-HươngV","GDKTPL-LoanKT","Vật lí-Phương L"],"3":["Vật lí-Phương L","Vật lí-Phương L","Địa lí-Hằng Đ","Anh-B.Vân","Anh-B.Vân"],"4":["Tin học-Giang Tin","CD_Toan-Q.Nga","GDQP-AN-Điệp","Ngữ văn-HươngV","Ngữ văn-HươngV"],"5":["GDTC-Tuyền","Toán-Q.Nga","Lịch sử-Nga S","Anh1-Giang A","Anh1-Giang A"],"6":["TNHN2-Giang A","GDĐP-Kiên","Toán-Q.Nga","Toán-Q.Nga","CD_Van-Nhiễu"],"7":["GDKTPL-LoanKT","GDTC-Tuyền","Tin học-Giang Tin","Địa lí-Hằng Đ","TNHN3-Loan CD"]},"11N":{"2":["TNHN1-Hằng Đ","CD_Van-H.Vân","GDKTPL-LoanKT","HuyềnH2 / HằngĐ30","HuyềnH2 / HằngĐ30"],"3":["Lịch sử-L.Vân","GDKTPL-LoanKT","Toán-V.Thanh","ThuỷCN30 / PhươngSi2","ThuỷCN30 / PhươngSi2"],"4":["Nga-Dung N","Nga-Dung N","GDTC-Tuyền","TNHN2-P.Anh","Ngữ văn-H.Vân"],"5":["Vật lí-Phương L","Vật lí-Phương L","GDTC-Tuyền","Nga-Dung N","CD_Toan-V.Thanh"],"6":["GDĐP-Kiên","Vật lí-Phương L","GDQP-AN-Điệp","Toán-V.Thanh","Toán-V.Thanh"],"7":["Ngữ văn-H.Vân","Ngữ văn-H.Vân","Nga1-Thắm N","Nga1-Thắm N","TNHN3-Hằng Đ"]},"11P":{"2":["TNHN1-My","Công nghệ-Hạc","Pháp-My","Vật lí-Phương L","TNHN2-P.Anh"],"3":["CD_Van-N.Vân","Địa lí-Hằng Đ","Toán-Yên","Toán-Yên","Vật lí-Phương L"],"4":["GDTC-Thủy TD","Lịch sử-Nga S","Tin học-Chi Loan","Pháp-My","Pháp-My"],"5":["Công nghệ-Hạc","CD_Toan-Yên","Ngữ văn-N.Vân","Ngữ văn-N.Vân","GDĐP-Kiên"],"6":["Toán-Yên","Tin học-Chi Loan","GDTC-Thủy TD","Vật lí-Phương L","Ngữ văn-N.Vân"],"7":["Địa lí-Hằng Đ","GDQP-AN-Điệp","Pháp-My","Pháp-My","TNHN3-My"]},"10T1":{"2":["TNHN1-Hằng Tin","Hóa học-Huyền H","Hóa học-Huyền H","TrangSi35","TrangSi35"],"3":["GDTC-Đông","Tin học-Hằng Tin","Ngữ văn-Hằng V","Ngữ văn-Hằng V","Toán-Đạt"],"4":["GDQP-AN-Việt","Vật lí-Quang","CD_Toan-Mai","Anh-Mỵ","Ngữ văn-Hằng V"],"5":["TNHN2-Huyền H","Vật lí-Quang","Lịch sử-Hà A","Toán1-Nghị","Toán1-Nghị"],"6":["Anh-Mỵ","Anh-Mỵ","GDTC-Đông","Vật lí-Quang","Hóa học-Huyền H"],"7":["Toán-Đạt","Toán-Đạt","GDĐP-H.Vân","Tin học-Hằng Tin","TNHN3-Hằng Tin"]},"10T2":{"2":["TNHN1-Hằng A","Hóa học-Phương B","GDĐP-H.Vân","Tin học-Hằng Tin","Anh-Hằng A"],"3":["Toán1-Đạt","Toán1-Đạt","Tin học-Hằng Tin","TrangSi32 / Hạc3","TrangSi32 / Hạc3"],"4":["Vật lí-Quang","Anh-Hằng A","Lịch sử-Hà A","Toán-Nghị","Toán-Nghị"],"5":["Vật lí-Quang","Toán-Nghị","Hóa học-Phương B","GDQP-AN-Việt","Ngữ văn-L.Anh A"],"6":["GDTC-Đông","Vật lí-Quang","CD_Toan-Mai","Ngữ văn-L.Anh A","Ngữ văn-L.Anh A"],"7":["GDTC-Đông","TNHN2-Hằng A","Hóa học-Phương B","Anh-Hằng A","TNHN3-Hằng A"]},"10Ti":{"2":["TNHN1-Ngà","Toán-Ngô Hải","Toán-Ngô Hải","Ngữ văn-L.Anh A","Ngữ văn-L.Anh A"],"3":["Tin học-Bình","Tin học-Bình","CD_Toan-Ngô Hải","Trang Si4 / Ngà31","Trang Si4 / Ngà31"],"4":["Toán-Ngô Hải","GDĐP-Hằng V","Tin học 1-Yến","GDQP-AN-Việt","Hóa học-Hạnh H"],"5":["Tin học-Bình","Tin học-Bình","Vật lí-Quang","Vật lí-Quang","Lịch sử-Hà A"],"6":["Ngữ văn-L.Anh A","GDTC-Đông","Vật lí-Quang","Anh-Mỵ","Anh-Mỵ"],"7":["Anh-Mỵ","GDTC-Đông","Hóa học-Hạnh H","TNHN2-Hạnh H","TNHN3-Ngà"]},"10L":{"2":["TNHN1-N.Anh","Công nghệ-Ngà","Anh-Hằng A","TNHN2-Hằng A","Tin học-Hằng Tin"],"3":["Toán-Hiệp","Toán-Hiệp","Hóa học-Hạnh H","Vật lí 1-N.Anh","Vật lí 1-N.Anh"],"4":["Anh-Hằng A","GDTC-Đông","Hóa học-Hạnh H","CD_Toan-Liên","Vật lí-Sơn"],"5":["Ngữ văn-N.Vân","Lịch sử-Hà A","GDĐP-Hằng V","Vật lí-Sơn","Vật lí-Sơn"],"6":["Ngữ văn-N.Vân","Ngữ văn-N.Vân","GDQP-AN-Việt","GDTC-Đông","Toán-Hiệp"],"7":["Anh-Hằng A","Hóa học-Hạnh H","Tin học-Hằng Tin","Công nghệ-Ngà","TNHN3-N.Anh"]},"10H":{"2":["TNHN1-Huệ Si","Anh-Thu A","Anh-Thu A","GDTC-Đông","Vật lí-N.Anh"],"3":["Hóa học 1-Hải Anh","Hóa học 1-Hải Anh","Toán-Đạt","HuệSi34 / Tâm1","HuệSi34 / Tâm1"],"4":["Tin học-Yến","GDĐP-L.Anh A","Ngữ văn-L.Anh A","Hóa học-Hải H","Hóa học-Hải H"],"5":["Hóa học 1-Hải Anh","GDTC-Đông","Ngữ văn-L.Anh A","Ngữ văn-L.Anh A","TNHN2-Mỵ"],"6":["Tin học-Yến","GDQP-AN-Việt","Lịch sử-Hà B","Toán-Đạt","Toán-Đạt"],"7":["Anh-Thu A","Vật lí-N.Anh","Vật lí-N.Anh","CD_Toan-Đạt","TNHN3-Huệ Si"]},"10Si":{"2":["TNHN1-Trang Si","GDĐP-L.Anh A","Hóa học-Hưng H","Toán-Ngô Hải","Toán-Ngô Hải"],"3":["Sinh học-Trang Si","TNHN2-Lương","Anh-Lương","Tâm9 / HằngTi21 / Hạc2; / Thăng MT","Tâm9 / HằngTi21 / Hạc2; / Thăng MT"],"4":["Lịch sử-Hà B","GDTC-Vinh","Anh-Lương","Ngữ văn-L.Anh A","Ngữ văn-L.Anh A"],"5":["Ngữ văn-L.Anh A","GDQP-AN-Việt","Toán-Ngô Hải","Anh-Lương","Vật lí-Hách"],"6":["GDTC-Vinh","CD_Toan-Ngô Hải","Hóa học-Hưng H","Sinh học 1-Nhung Si","Sinh học 1-Nhung Si"],"7":["Vật lí-Hách","Sinh học-Trang Si","Sinh học-Trang Si","Hóa học-Hưng H","TNHN3-Trang Si"]},"10V":{"2":["TNHN1-Hách","Vật lí-Hách","Ngữ văn 1-Huyền V","Ngữ văn 1-Huyền V","GDKTPL-Tâm"],"3":["Toán-Q.Nga","Toán-Q.Nga","Địa lí-Tỉnh","HuệSi2 / Hồng33","HuệSi2 / Hồng33"],"4":["CD_Toan-Q.Nga","Địa lí-Tỉnh","Anh-Mỵ","GDĐP-Hằng V","TNHN2-Mỵ"],"5":["GDTC-Vinh","Ngữ văn-L.Anh B","GDQP-AN-Việt","Anh-Mỵ","Địa lí-Tỉnh"],"6":["Lịch sử-Hà B","Toán-Q.Nga","GDTC-Vinh","Ngữ văn-L.Anh B","Ngữ văn-L.Anh B"],"7":["GDKTPL-Tâm","Anh-Mỵ","Ngữ văn 1-Huyền V","Vật lí-Hách","TNHN3-Hách"]},"10S":{"2":["TNHN1-Liên A","Anh-Liên A","GDKTPL-Tâm","GDTC-Vinh","TNHN2-Liên A"],"3":["GDTC-Vinh","Tin học-Hồng","Tin học-Hồng","Ngữ văn-L.Anh B","Ngữ văn-L.Anh B"],"4":["Địa lí-Tỉnh","Công nghệ-PhươngSi","CD_Toan-Liên","Lịch sử-Hà A","Lịch sử-Hà A"],"5":["Lịch sử 1-Hà B","Lịch sử 1-Hà B","Toán-Liên","Toán-Liên","CD_Van-L.Anh B"],"6":["Toán-Liên","Công nghệ-PhươngSi","Ngữ văn-L.Anh B","GDQP-AN-Việt","Anh-Liên A"],"7":["Địa lí-Tỉnh","GDĐP-N.Vân","Anh-Liên A","GDKTPL-Tâm","TNHN3-Liên A"]},"10Đ":{"2":["TNHN1-Thu CD","GDKTPL-Thu KT","GDQP-AN-Việt","HưngH1 / LoanTi34","HưngH1 / LoanTi34"],"3":["Anh-Lương","CD_Toan-Liên","TNHN2-Xuân","Hách19 / Chúc9 / Huệ Si6 / Thăng MT","Hách19 / Chúc9 / Huệ Si6 / Thăng MT"],"4":["Toán-Liên","Lịch sử-Hà B","GDTC-Vinh","Anh-Lương","Địa lí-Tỉnh"],"5":["Toán-Liên","Toán-Liên","Anh-Lương","GDTC-Vinh","Ngữ văn-N.Vân"],"6":["GDKTPL-Thu KT","GDĐP-L.Anh A","CD_Van-N.Vân","Địa lí-Tỉnh","Địa lí-Tỉnh"],"7":["Địa lý 1-Hương Đ","Địa lý 1-Hương Đ","Ngữ văn-N.Vân","Ngữ văn-N.Vân","TNHN3-Thu CD"]},"10A":{"2":["TNHN1-Tâm","GDTC-Vinh","Tin học-Hằng Tin","Vật lí-Hà L","Vật lí-Hà L"],"3":["CD_Toan-Ngô Hải","TNHN2-N.Vân","Ngữ văn-N.Vân","Chúc2 / Mai Đ33","Chúc2 / Mai Đ33"],"4":["Ngữ văn-N.Vân","Ngữ văn-N.Vân","GDQP-AN-Việt","Anh-Trang A","Anh-Trang A"],"5":["Toán-Ngô Hải","GDTC-Vinh","Lịch sử-Hà B","Vật lí-Hà L","Anh-Trang A"],"6":["GDKTPL-Tâm","Anh1-H.Anh","Anh1-H.Anh","Toán-Ngô Hải","Toán-Ngô Hải"],"7":["CD_Van-N.Vân","Tin học-Hằng Tin","GDKTPL-Tâm","GDĐP-Huyền V","TNHN3-Tâm"]},"10N":{"2":["TNHN1-Mai Đ","Vật lí-Hà L","GDĐP-L.Anh A","GDKTPL-Thu KT","Nga-Hè"],"3":["GDQP-AN-Việt","Vật lí-Hà L","CD_Toan-Q.Nga","Chúc9 / Hạc14 / HằngTi5 / Thăng MT","Chúc9 / Hạc14 / HằngTi5 / Thăng MT"],"4":["Ngữ văn-Hằng V","Vật lí-Hà L","Địa lí-Mai Đ","Toán-Q.Nga","Toán-Q.Nga"],"5":["Nga1-Dung N","Nga1-Dung N","GDTC-Vinh","Ngữ văn-Hằng V","Ngữ văn-Hằng V"],"6":["Toán-Q.Nga","GDTC-Vinh","CD_Van-Hằng V","Nga-Hè","Nga-Hè"],"7":["Địa lí-Mai Đ","GDKTPL-Thu KT","Lịch sử-Thủy S","TNHN2-Mỵ","TNHN3-Mai Đ"]},"10P":{"2":["TNHN1-Hưng H","Địa lí-Mai Đ","GDTC-Vinh","HưngH35","HưngH35"],"3":["Pháp-Hg Vân","Pháp-Hg Vân","GDQP-AN-Việt","Tâm9 / Hạc14 / HằngTi11 / Thăng MT","Tâm9 / Hạc14 / HằngTi11 / Thăng MT"],"4":["GDĐP-L.Anh A","CD_Toan-Ngô Hải","Ngữ văn-Hằng V","GDTC-Vinh","Vật lí-Hà L"],"5":["CD_Van-Hằng V","Vật lí-Hà L","Vật lí-Hà L","Toán-Ngô Hải","Toán-Ngô Hải"],"6":["Pháp-Hg Vân","Pháp-Hg Vân","Toán-Ngô Hải","Ngữ văn-Hằng V","Ngữ văn-Hằng V"],"7":["Pháp 1-Hương P","Lịch sử-Thủy S","TNHN2-Mỵ","Địa lí-Mai Đ","TNHN3-Hưng H"]},"10Tr":{"2":["TNHN1-Quyên","GDQP-AN-Việt","Lịch sử-Quyên","TrangSi1 / Ngà33 / LoanTi1","TrangSi1 / Ngà33 / LoanTi1"],"3":["Toán-Liên","GDTC-Vinh","Ngữ văn-L.Anh B","Chúc3 / ThuCD32","Chúc3 / ThuCD32"],"4":["GDTC-Vinh","CD_Toan-Liên","Vật lí-Quang","Vật lí-Quang","Địa lí-Mai Đ"],"5":["Trung 1-P.Thảo","Trung 1-P.Thảo","Ngữ văn-L.Anh B","Ngữ văn-L.Anh B","GDĐP-H.Hải"],"6":["Vật lí-Quang","CD_Van-L.Anh B","Toán-Liên","Toán-Liên","Trung 1-P.Thảo"],"7":["TNHN2-Uyên","Địa lí-Mai Đ","Trung-Uyên","Trung-Uyên","TNHN3-Quyên"]}};
 
-    let selectedOnboardingRole = 'Học sinh';
-    let currentFilter = 'all';
-    let selectedEnergy = 3;
-    let sleepChartInstance = null;
+    const I18N = {
+      vi: {
+        docTitle: "CareNote — Nhắc lịch & Theo dõi thói quen sức khỏe",
+        onbTitle: "Thiết lập hồ sơ CareNote lần đầu",
+        onbSub: "Nhập thông tin cơ bản để cá nhân hóa lịch nhắc thói quen và thời khóa biểu phù hợp với bạn.",
+        lblName: "Họ và tên",
+        phName: "Ví dụ: Khánh Nguyễn",
+        lblRole: "Vai trò của bạn",
+        roleStudent: "Học sinh",
+        roleParent: "Phụ huynh",
+        roleWorking: "Người đi làm",
+        roleSenior: "Người lớn tuổi / Gia đình",
+        roleOther: "Khác",
+        phCustomRole: "Nhập vai trò của bạn...",
+        lblBirthYear: "Năm sinh",
+        defaultRemindersTitle: "3 lịch nhắc mặc định khởi tạo sẵn",
+        defEyeShort: "Nghỉ mắt 5 phút theo quy tắc 20-20-20",
+        defWaterShort: "Uống đủ 1,5L nước mỗi ngày (+250ml/lần)",
+        defSleepShort: "Ngừng dùng màn hình và chuẩn bị đi ngủ",
+        btnStartCareNote: "Bắt đầu sử dụng CareNote",
+        brandTag: "Nhắc lịch & Thói quen",
+        navDashboard: "Hôm nay",
+        navSchedule: "Thời khóa biểu",
+        navAdd: "Thêm lịch nhắc",
+        navTrends: "Xu hướng & Cảnh báo",
+        topSubDefault: "Theo dõi thói quen hằng ngày & trạng thái cá nhân",
+        topSubSchedule: "Quản lý thời khóa biểu học tập & đồng bộ nhắc nhở",
+        topSubAdd: "Tạo lịch nhắc cá nhân hóa theo khung giờ",
+        topSubTrends: "Biểu đồ 7 ngày và phát hiện chuỗi bất thường",
+        btnEditProfile: "Sửa hồ sơ",
+        btnResetData: "Đặt lại dữ liệu",
+        btnNewReminder: "Tạo lịch nhắc",
+        kpiCompletion: "Hoàn thành hôm nay",
+        kpiWater: "Lượng nước hôm nay",
+        kpiSleep: "Giấc ngủ ghi nhận",
+        kpiAlerts: "Cảnh báo xu hướng",
+        todayRemindersTitle: "Lịch nhắc hôm nay",
+        filterAll: "Tất cả",
+        filterPending: "Chưa xong",
+        filterDone: "Đã xong",
+        checkinTitle: "Nhật ký giấc ngủ & trạng thái",
+        lblSleepHours: "Số giờ ngủ",
+        hoursUnit: "giờ",
+        lblEnergy: "Mức năng lượng (1–5)",
+        lblNote: "Ghi chú ngắn",
+        phNote: "Ví dụ: Hơi mỏi mắt cuối buổi...",
+        btnSaveCheckin: "Lưu nhật ký hôm nay",
+        alertsCardTitle: "Cảnh báo sớm",
+        scheduleTitle: "Thời khóa biểu",
+        askCpt: "Bạn có phải học sinh Trường THPT Chuyên Nguyễn Trãi không?",
+        yesCpt: "Có, tôi học Chuyên Nguyễn Trãi",
+        noCpt: "Không, tôi nhập thủ công",
+        selectClassLabel: "Chọn lớp của bạn (TKB Số 7 — áp dụng từ 07/12/2026)",
+        manualScheduleTitle: "Thời khóa biểu tự nhập",
+        customScheduleLabel: "Chọn thứ và điền môn học / hoạt động cho từng tiết",
+        manualPeriodPlaceholder: "Nhập tên môn học / hoạt động...",
+        btnSaveSchedule: "Lưu thời khóa biểu",
+        tkbSourceNote: "Nguồn: Thời khóa biểu Số 7 (Chính thức) — THPT Chuyên Nguyễn Trãi (từ 07/12/2026)",
+        btnAddDayToReminders: "Thêm lịch ngày này vào Hôm nay",
+        colPeriod: "Tiết",
+        colSubject: "Môn học / Hoạt động",
+        manualScheduleSourceDesc: "Thời khóa biểu tự nhập",
+        noManualPeriodsMsg: "Chưa có môn học hoặc hoạt động nào được nhập cho {day}.",
+        addedManualScheduleMsg: "Đã thêm lịch {day} vào Lịch nhắc hôm nay!",
+        addFormTitle: "Tạo lịch nhắc mới",
+        lblRemTitle: "Tên lịch nhắc",
+        phRemTitle: "Ví dụ: Giãn cơ cổ vai sau khi ngồi học",
+        lblRemCategory: "Danh mục",
+        catHabit: "Thói quen sinh hoạt",
+        catMed: "Thuốc & Bổ sung",
+        catSleep: "Giấc ngủ",
+        catStudy: "Học tập & Thời khóa biểu",
+        lblRemTime: "Khung giờ",
+        lblRemDesc: "Mô tả / Hướng dẫn ngắn",
+        phRemDesc: "Ghi chú thêm nếu cần...",
+        btnCreateReminder: "Lưu lịch nhắc",
+        btnCancel: "Hủy",
+        trendsChartTitle: "Xu hướng giấc ngủ & hoàn thành lịch nhắc (7 ngày)",
+        allAlertsTitle: "Phân tích chuỗi & cảnh báo",
+        defEyeTitle: "Nghỉ mắt 5 phút theo quy tắc 20-20-20",
+        defEyeDesc: "Nhìn xa khoảng 6m (20 feet) và thả lỏng mắt để giảm mỏi màn hình.",
+        defWaterTitle: "Uống đủ 1,5L nước",
+        defWaterDesc: "Mục tiêu 1,500 ml/ngày. Bấm +250ml mỗi lần uống.",
+        defSleepTitle: "Ngừng dùng màn hình và chuẩn bị đi ngủ",
+        defSleepDesc: "Tắt điện thoại/máy tính, giảm ánh sáng và thư giãn trước giờ ngủ.",
+        btnAdd250: "+250ml",
+        btnDone: "Hoàn thành",
+        btnUndo: "Hoàn tác",
+        btnDelete: "Xóa",
+        noRemindersMatch: "Không có lịch nhắc nào trong bộ lọc này.",
+        noLogsYet: "Chưa có dữ liệu nhật ký. Hãy lưu nhật ký giấc ngủ & trạng thái ở bảng bên cạnh để bắt đầu theo dõi xu hướng.",
+        alertShortSleep: "Cảnh báo ngủ ít: Ghi nhận ngủ dưới 6.5 giờ trong {n} ngày liên tiếp.",
+        alertLowEnergy: "Cảnh báo năng lượng thấp: Mức năng lượng ở mức thấp (≤ 2/5) trong {n} ngày.",
+        alertAllGood: "Các chỉ số ghi nhận đang ổn định. Tiếp tục duy trì thói quen đều đặn.",
+        daysLoggedSuffix: "/ 7 ngày có nhật ký",
+        dayNames: { "2": "Thứ 2", "3": "Thứ 3", "4": "Thứ 4", "5": "Thứ 5", "6": "Thứ 6", "7": "Thứ 7" },
+        periodLabel: "Tiết",
+        emptyPeriod: "Trống tiết",
+        addedScheduleMsg: "Đã thêm các môn của {day} ({cls}) vào Lịch nhắc hôm nay!",
+        savedCheckinMsg: "Đã lưu nhật ký hôm nay.",
+        savedScheduleMsg: "Đã lưu thời khóa biểu.",
+        resetConfirm: "Xóa toàn bộ hồ sơ, lịch nhắc và nhật ký để thiết lập lại từ đầu?"
+      },
+      en: {
+        docTitle: "CareNote — Habit Reminders & Wellness Tracker",
+        onbTitle: "First-Time CareNote Profile Setup",
+        onbSub: "Enter basic details to personalize daily habit reminders and your class schedule.",
+        lblName: "Full name",
+        phName: "Example: Khanh Nguyen",
+        lblRole: "Your role",
+        roleStudent: "Student",
+        roleParent: "Parent",
+        roleWorking: "Working",
+        roleSenior: "Senior / Family",
+        roleOther: "Other",
+        phCustomRole: "Enter custom role...",
+        lblBirthYear: "Birth year",
+        defaultRemindersTitle: "3 default reminders initialized",
+        defEyeShort: "5-minute eye break using the 20-20-20 rule",
+        defWaterShort: "Drink 1.5L of water daily (+250ml per tap)",
+        defSleepShort: "Stop screen time and prepare for sleep",
+        btnStartCareNote: "Start using CareNote",
+        brandTag: "Reminders & Habits",
+        navDashboard: "Today",
+        navSchedule: "Schedule",
+        navAdd: "Add Reminder",
+        navTrends: "Trends & Alerts",
+        topSubDefault: "Track daily habits & personal state",
+        topSubSchedule: "Manage class schedule & sync daily reminders",
+        topSubAdd: "Create a custom scheduled reminder",
+        topSubTrends: "7-day charts and streak alerts",
+        btnEditProfile: "Edit profile",
+        btnResetData: "Reset data",
+        btnNewReminder: "New reminder",
+        kpiCompletion: "Completed today",
+        kpiWater: "Water intake today",
+        kpiSleep: "Logged sleep",
+        kpiAlerts: "Trend alerts",
+        todayRemindersTitle: "Today's reminders",
+        filterAll: "All",
+        filterPending: "Pending",
+        filterDone: "Completed",
+        checkinTitle: "Sleep & state check-in",
+        lblSleepHours: "Sleep hours",
+        hoursUnit: "hrs",
+        lblEnergy: "Energy level (1–5)",
+        lblNote: "Short note",
+        phNote: "Example: Slight eye strain in the afternoon...",
+        btnSaveCheckin: "Save today's check-in",
+        alertsCardTitle: "Early alerts",
+        scheduleTitle: "Schedule",
+        askCpt: "Are you a student at Nguyen Trai High School for the Gifted?",
+        yesCpt: "Yes, I study at Nguyen Trai High School",
+        noCpt: "No, I will enter it manually",
+        selectClassLabel: "Select your class (Schedule #7 — effective Dec 7, 2026)",
+        manualScheduleTitle: "Manual schedule",
+        customScheduleLabel: "Select a day and fill in each period's subject or activity",
+        manualPeriodPlaceholder: "Enter subject or activity...",
+        btnSaveSchedule: "Save schedule",
+        tkbSourceNote: "Source: Official Schedule #7 — Nguyen Trai High School for the Gifted (from Dec 7, 2026)",
+        btnAddDayToReminders: "Add this day's classes to Today",
+        colPeriod: "Period",
+        colSubject: "Subject / Activity",
+        manualScheduleSourceDesc: "Manual personal schedule",
+        noManualPeriodsMsg: "No subjects or activities entered for {day} yet.",
+        addedManualScheduleMsg: "Added {day}'s schedule to Today's reminders!",
+        addFormTitle: "Add new reminder",
+        lblRemTitle: "Reminder title",
+        phRemTitle: "Example: Neck & shoulder stretch after study",
+        lblRemCategory: "Category",
+        catHabit: "Daily habit",
+        catMed: "Medication & Supplements",
+        catSleep: "Sleep",
+        catStudy: "Study & Schedule",
+        lblRemTime: "Time",
+        lblRemDesc: "Description / Guidance",
+        phRemDesc: "Optional notes...",
+        btnCreateReminder: "Save reminder",
+        btnCancel: "Cancel",
+        trendsChartTitle: "Sleep & reminder completion trend (7 days)",
+        allAlertsTitle: "Streak analysis & alerts",
+        defEyeTitle: "5-minute eye break using the 20-20-20 rule",
+        defEyeDesc: "Look ~20 feet (6m) away and relax your eyes to ease screen fatigue.",
+        defWaterTitle: "Drink 1.5L of water",
+        defWaterDesc: "Daily goal: 1,500 ml. Tap +250ml each time you drink.",
+        defSleepTitle: "Stop screen time and prepare for sleep",
+        defSleepDesc: "Put away screens, dim lights, and wind down before bed.",
+        btnAdd250: "+250ml",
+        btnDone: "Complete",
+        btnUndo: "Undo",
+        btnDelete: "Delete",
+        noRemindersMatch: "No reminders match this filter.",
+        noLogsYet: "No check-in logs yet. Save a sleep & state check-in to start tracking 7-day trends.",
+        alertShortSleep: "Short sleep alert: Logged under 6.5 hours for {n} consecutive day(s).",
+        alertLowEnergy: "Low energy alert: Energy level at or below 2/5 for {n} day(s).",
+        alertAllGood: "Recorded metrics look steady. Keep up consistent daily habits.",
+        daysLoggedSuffix: "/ 7 days logged",
+        dayNames: { "2": "Monday", "3": "Tuesday", "4": "Wednesday", "5": "Thursday", "6": "Friday", "7": "Saturday" },
+        periodLabel: "Period",
+        emptyPeriod: "Free period",
+        addedScheduleMsg: "Added {day} classes ({cls}) to Today's reminders!",
+        savedCheckinMsg: "Today's check-in saved.",
+        savedScheduleMsg: "Schedule saved.",
+        resetConfirm: "Clear all profile data, reminders, and logs and start fresh?"
+      }
+    };
 
-    const ENERGY_LEVELS = [
-      { value: 1, label: 'Rất mệt', icon: 'battery-warning' },
-      { value: 2, label: 'Hơi mệt', icon: 'battery-low' },
-      { value: 3, label: 'Bình thường', icon: 'battery-medium' },
-      { value: 4, label: 'Khá khỏe', icon: 'battery-full' },
-      { value: 5, label: 'Tỉnh táo', icon: 'zap' },
-    ];
+    const STORAGE_KEY = "carenote_v2_state";
+    const DAY_KEYS = ["2", "3", "4", "5", "6", "7"];
+    const PERIOD_COUNT = 5;
 
-    // Tạo 3 lịch nhắc mặc định chuẩn xác theo yêu cầu khi khởi tạo lần đầu
-    function createDefaultReminders() {
+    function createDefaultManualGrid() {
+      const grid = {};
+      DAY_KEYS.forEach((d) => {
+        grid[d] = Array(PERIOD_COUNT).fill("");
+      });
+      return grid;
+    }
+
+    function normalizeManualGrid(grid) {
+      const base = createDefaultManualGrid();
+      if (!grid || typeof grid !== "object") return base;
+      DAY_KEYS.forEach((d) => {
+        if (Array.isArray(grid[d])) {
+          base[d] = Array.from({ length: PERIOD_COUNT }, (_, idx) =>
+            typeof grid[d][idx] === "string" ? grid[d][idx] : ""
+          );
+        }
+      });
+      return base;
+    }
+
+    function getDefaultReminders(lang) {
+      const t = I18N[lang] || I18N.vi;
       return [
         {
-          id: 'def-eye-202020',
-          title: 'Nghỉ mắt 5 phút theo quy tắc 20-20-20',
-          category: 'habit',
-          time: '15:00',
-          frequency: 'Hằng ngày',
-          note: 'Cứ mỗi 20 phút học/làm việc, nhìn xa khoảng 6m (20 feet) trong 20 giây và nghỉ giải lao 5 phút.',
-          status: 'pending',
-          isWaterTracker: false,
+          id: "def-eye-202020",
+          kind: "eye",
+          titleKey: "defEyeTitle",
+          descKey: "defEyeDesc",
+          title: t.defEyeTitle,
+          desc: t.defEyeDesc,
+          category: "habit",
+          time: "14:00",
+          done: false,
+          isDefault: true
         },
         {
-          id: 'def-water-1500ml',
-          title: 'Uống đủ 1,5L nước',
-          category: 'habit',
-          time: '17:00',
-          frequency: 'Hằng ngày',
-          note: 'Mục tiêu 1.500ml nước lọc trong ngày (bấm +250ml mỗi lần uống 1 cốc nước).',
-          status: 'pending',
-          isWaterTracker: true,
+          id: "def-water-1500",
+          kind: "water",
+          titleKey: "defWaterTitle",
+          descKey: "defWaterDesc",
+          title: t.defWaterTitle,
+          desc: t.defWaterDesc,
+          category: "habit",
+          time: "16:30",
           waterMl: 0,
-          waterGoalMl: 1500,
+          waterGoal: 1500,
+          done: false,
+          isDefault: true
         },
         {
-          id: 'def-sleep-screenoff',
-          title: 'Ngừng dùng màn hình và chuẩn bị đi ngủ',
-          category: 'sleep',
-          time: '22:30',
-          frequency: 'Hằng ngày',
-          note: 'Tạm gác điện thoại/máy tính trước khi ngủ 30 phút để dễ vào giấc ngủ sâu.',
-          status: 'pending',
-          isWaterTracker: false,
-        },
+          id: "def-sleep-screenoff",
+          kind: "sleep",
+          titleKey: "defSleepTitle",
+          descKey: "defSleepDesc",
+          title: t.defSleepTitle,
+          desc: t.defSleepDesc,
+          category: "sleep",
+          time: "22:30",
+          done: false,
+          isDefault: true
+        }
       ];
     }
 
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    function createFreshState() {
+      return {
+        lang: "vi",
+        onboarded: false,
+        profile: {
+          name: "",
+          role: "student",
+          customRole: "",
+          birthYear: 2009
+        },
+        schedule: {
+          isCptStudent: null,
+          cptClass: "11T2",
+          activeDay: "2",
+          manualActiveDay: "2",
+          manualGrid: createDefaultManualGrid()
+        },
+        reminders: getDefaultReminders("vi"),
+        filter: "all",
+        logs: [],
+        todayCheckin: {
+          sleepHours: 7.5,
+          energy: 3,
+          note: ""
+        }
+      };
     }
 
-    function formatShortDate(isoStr) {
-      const parts = isoStr.split('-');
-      if (parts.length !== 3) return isoStr;
-      return `${parts[2]}/${parts[1]}`;
-    }
-
-    function formatVietnameseToday() {
-      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-      const now = new Date();
-      const dayName = days[now.getDay()];
-      const d = String(now.getDate()).padStart(2, '0');
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const y = now.getFullYear();
-      return `${dayName}, ${d}/${m}/${y}`;
-    }
+    let state = loadState();
+    let activeView = "dashboard";
+    let trendsChartInstance = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
+        if (!raw) return createFreshState();
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.profile && parsed.profile.name) {
-          return parsed;
+        const fresh = createFreshState();
+        const mergedSchedule = { ...fresh.schedule, ...(parsed.schedule || {}) };
+        mergedSchedule.manualGrid = normalizeManualGrid(mergedSchedule.manualGrid);
+        if (!DAY_KEYS.includes(mergedSchedule.manualActiveDay)) {
+          mergedSchedule.manualActiveDay = "2";
         }
+        return {
+          ...fresh,
+          ...parsed,
+          profile: { ...fresh.profile, ...(parsed.profile || {}) },
+          schedule: mergedSchedule,
+          todayCheckin: { ...fresh.todayCheckin, ...(parsed.todayCheckin || {}) },
+          reminders: Array.isArray(parsed.reminders) ? parsed.reminders : fresh.reminders,
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
       } catch (e) {
-        console.error('Lỗi đọc localStorage:', e);
-      }
-      return null;
-    }
-
-    function saveState(state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Lỗi lưu localStorage:', e);
+        return createFreshState();
       }
     }
 
-    let appState = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-    // =========================================================================
-    // 2. TÍNH TUỔI & KHUYẾN NGHỊ CÁ NHÂN HÓA THEO NĂM SINH / VAI TRÒ
-    // =========================================================================
-    function getAgeInfo(birthYear, role) {
-      const age = Math.max(1, CURRENT_YEAR - Number(birthYear));
-      let minSleep = 7.0;
-      let rangeLabel = '7–8 giờ/ngày';
-      let advice = 'Duy trì giờ ngủ đều đặn, uống đủ 1,5L nước và nghỉ mắt định kỳ khi làm việc với màn hình.';
+    function t(key) {
+      const dict = I18N[state.lang] || I18N.vi;
+      return dict[key] !== undefined ? dict[key] : (I18N.vi[key] || key);
+    }
 
-      if (age <= 18) {
-        minSleep = 7.5;
-        rangeLabel = '8–10 giờ/ngày';
-        advice = 'Độ tuổi học sinh đang phát triển thể chất & trí nhớ: ưu tiên ngủ đủ giấc và nghỉ mắt theo quy tắc 20-20-20 khi ôn bài.';
-      } else if (age >= 60) {
-        minSleep = 7.0;
-        rangeLabel = '7–8 giờ/ngày';
-        advice = 'Người lớn tuổi nên giữ giờ đi ngủ cố định, uống nước chia đều ban ngày và vận động nhẹ nhàng.';
-      } else if (role === 'Phụ huynh') {
-        minSleep = 7.0;
-        rangeLabel = '7–8 giờ/ngày';
-        advice = 'Cân bằng giữa chăm sóc gia đình và nghỉ ngơi cá nhân, duy trì uống đủ 1,5L nước mỗi ngày.';
+    function localizeDefaultReminders() {
+      const dict = I18N[state.lang] || I18N.vi;
+      state.reminders.forEach((r) => {
+        if (r.isDefault && r.titleKey && dict[r.titleKey]) {
+          r.title = dict[r.titleKey];
+        }
+        if (r.isDefault && r.descKey && dict[r.descKey]) {
+          r.desc = dict[r.descKey];
+        }
+      });
+    }
+
+    function populateBirthYears() {
+      const sel = document.getElementById("onbBirthYear");
+      const currentYear = 2026;
+      sel.innerHTML = "";
+      for (let y = currentYear - 5; y >= 1940; y--) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        sel.appendChild(opt);
       }
-
-      return { age, minSleep, rangeLabel, advice };
+      sel.value = String(state.profile.birthYear || 2009);
+      updateAgeHint();
     }
 
-    function populateYearSelect(selectId, defaultYear = 2010) {
-      const select = document.getElementById(selectId);
-      if (!select) return;
-      let html = '';
-      for (let y = 2020; y >= 1940; y--) {
-        const selected = y === Number(defaultYear) ? 'selected' : '';
-        html += `<option value="${y}" ${selected}>Năm ${y}</option>`;
-      }
-      select.innerHTML = html;
+    function updateAgeHint() {
+      const y = parseInt(document.getElementById("onbBirthYear").value, 10) || 2009;
+      const age = 2026 - y;
+      const hint = document.getElementById("onbAgeHint");
+      hint.textContent = state.lang === "en"
+        ? `Estimated age in 2026: ${age} yrs`
+        : `Tuổi ước tính năm 2026: ${age} tuổi`;
     }
 
-    // =========================================================================
-    // 3. MÀN HÌNH THIẾT LẬP LẦN ĐẦU (ONBOARDING)
-    // =========================================================================
-    function initOnboardingScreen() {
-      populateYearSelect('onboardBirthYear', 2010);
-      selectOnboardingRole('Học sinh');
-      updateEstimatedAgePreview();
+    function populateCptClasses() {
+      const sel = document.getElementById("cptClassSelect");
+      sel.innerHTML = "";
+      Object.keys(TKB_DATA).forEach((cls) => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        sel.appendChild(opt);
+      });
+      sel.value = TKB_DATA[state.schedule.cptClass] ? state.schedule.cptClass : (Object.keys(TKB_DATA)[0] || "11T2");
     }
 
-    function selectOnboardingRole(role) {
-      selectedOnboardingRole = role;
-      document.querySelectorAll('.role-option-btn').forEach((btn) => {
-        const isSelected = btn.dataset.role === role;
-        btn.className = isSelected
-          ? 'role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold bg-brand-50 border-brand-600 text-brand-800 transition-colors'
-          : 'role-option-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm bg-white border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors';
+    function applyTranslations() {
+      document.documentElement.lang = state.lang;
+      document.title = t("docTitle");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
       });
 
-      const customWrapper = document.getElementById('customRoleWrapper');
-      const customInput = document.getElementById('onboardCustomRole');
-      if (role === 'Khác') {
-        customWrapper.classList.remove('hidden');
-        customInput.required = true;
-        customInput.focus();
-      } else {
-        customWrapper.classList.add('hidden');
-        customInput.required = false;
-      }
-      updateEstimatedAgePreview();
+      document.getElementById("onbName").placeholder = t("phName");
+      document.getElementById("onbCustomRole").placeholder = t("phCustomRole");
+      document.getElementById("checkinNote").placeholder = t("phNote");
+      document.getElementById("remTitle").placeholder = t("phRemTitle");
+      document.getElementById("remDesc").placeholder = t("phRemDesc");
+
+      // Flag icon shows the language you can switch TO
+      const nextFlagHref = state.lang === "vi" ? "#flag-us" : "#flag-vn";
+      const nextLangCode = state.lang === "vi" ? "EN" : "VI";
+      ["onbFlagIcon", "topFlagIcon"].forEach((id) => {
+        const useEl = document.getElementById(id)?.querySelector("use");
+        if (useEl) useEl.setAttribute("href", nextFlagHref);
+      });
+      ["onbLangLabel", "topLangLabel"].forEach((id) => {
+        const spanEl = document.getElementById(id);
+        if (spanEl) spanEl.textContent = nextLangCode;
+      });
+
+      localizeDefaultReminders();
+      updateAgeHint();
+      updateTopbarForView();
+      renderAll();
     }
 
-    function updateEstimatedAgePreview() {
-      const year = Number(document.getElementById('onboardBirthYear').value || 2010);
-      const info = getAgeInfo(year, selectedOnboardingRole);
-      document.getElementById('estimatedAgeBadge').textContent = `Ước tính: ${info.age} tuổi`;
-      document.getElementById('ageAdvicePreview').textContent =
-        `Gợi ý theo độ tuổi (${info.rangeLabel}): ${info.advice}`;
+    function updateTopbarForView() {
+      const titleEl = document.getElementById("topPageTitle");
+      const subEl = document.getElementById("topPageSub");
+      if (activeView === "dashboard") {
+        titleEl.textContent = t("navDashboard");
+        subEl.textContent = t("topSubDefault");
+      } else if (activeView === "schedule") {
+        titleEl.textContent = t("navSchedule");
+        subEl.textContent = t("topSubSchedule");
+      } else if (activeView === "add") {
+        titleEl.textContent = t("navAdd");
+        subEl.textContent = t("topSubAdd");
+      } else if (activeView === "trends") {
+        titleEl.textContent = t("navTrends");
+        subEl.textContent = t("topSubTrends");
+      }
     }
 
-    function handleOnboardingSubmit(event) {
-      event.preventDefault();
-      const name = document.getElementById('onboardName').value.trim();
-      const birthYear = Number(document.getElementById('onboardBirthYear').value);
-      let finalRole = selectedOnboardingRole;
-
-      if (selectedOnboardingRole === 'Khác') {
-        const customVal = document.getElementById('onboardCustomRole').value.trim();
-        finalRole = customVal || 'Thành viên cá nhân';
+    function switchView(viewName) {
+      activeView = viewName;
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `view-${viewName}`);
+      });
+      document.querySelectorAll(".nav-item, .bottom-nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+      });
+      updateTopbarForView();
+      if (viewName === "trends") {
+        renderTrendsChart();
       }
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
 
-      if (!name) return;
-
-      // Khởi tạo trạng thái thực tế hoàn toàn sạch (0 ngày lịch sử ảo)
-      appState = {
-        profile: {
-          name,
-          role: finalRole,
-          birthYear,
-          createdAt: getTodayISO(),
-        },
-        reminders: createDefaultReminders(),
-        // Danh sách các ngày có dữ liệu thực tế người dùng đã lưu
-        dailyLogs: [],
-        todayDate: getTodayISO(),
+    function getRoleLabel(role, customRole) {
+      if (role === "other") return customRole || t("roleOther");
+      const map = {
+        student: t("roleStudent"),
+        parent: t("roleParent"),
+        working: t("roleWorking"),
+        senior: t("roleSenior")
       };
-
-      saveState(appState);
-      showAppView();
-      showToast(`Chào mừng ${name}! Đã khởi tạo 3 lịch nhắc mặc định cho hôm nay.`, 'success');
+      return map[role] || role;
     }
 
-    // =========================================================================
-    // 4. CHỈNH SỬA HỒ SƠ & ĐẶT LẠI TOÀN BỘ DỮ LIỆU
-    // =========================================================================
-    function openEditProfileModal() {
-      if (!appState || !appState.profile) return;
-      const { name, role, birthYear } = appState.profile;
-      document.getElementById('editNameInput').value = name;
-      populateYearSelect('editBirthYearSelect', birthYear);
-
-      const standardRoles = ['Học sinh', 'Phụ huynh', 'Người đi làm', 'Người lớn tuổi / Thành viên gia đình'];
-      const roleSelect = document.getElementById('editRoleSelect');
-      if (standardRoles.includes(role)) {
-        roleSelect.value = role;
-        document.getElementById('editCustomRoleWrapper').classList.add('hidden');
-      } else {
-        roleSelect.value = 'Khác';
-        document.getElementById('editCustomRoleWrapper').classList.remove('hidden');
-        document.getElementById('editCustomRoleInput').value = role;
-      }
-
-      document.getElementById('editProfileModal').classList.remove('hidden');
+    function renderProfile() {
+      const name = state.profile.name || "CareNote";
+      const roleText = getRoleLabel(state.profile.role, state.profile.customRole);
+      const age = 2026 - (parseInt(state.profile.birthYear, 10) || 2009);
+      document.getElementById("sidebarAvatar").textContent = name.trim().charAt(0).toUpperCase() || "C";
+      document.getElementById("sidebarUserName").textContent = name;
+      document.getElementById("sidebarUserMeta").textContent = `${roleText} · ${age}`;
     }
 
-    function closeEditProfileModal() {
-      document.getElementById('editProfileModal').classList.add('hidden');
-    }
+    function computeAlerts() {
+      const alerts = [];
+      const logs = state.logs;
+      if (!logs.length) return alerts;
 
-    function toggleEditCustomRole() {
-      const val = document.getElementById('editRoleSelect').value;
-      const wrapper = document.getElementById('editCustomRoleWrapper');
-      if (val === 'Khác') {
-        wrapper.classList.remove('hidden');
-      } else {
-        wrapper.classList.add('hidden');
-      }
-    }
-
-    function handleEditProfileSubmit(event) {
-      event.preventDefault();
-      const name = document.getElementById('editNameInput').value.trim();
-      const roleSelectVal = document.getElementById('editRoleSelect').value;
-      const birthYear = Number(document.getElementById('editBirthYearSelect').value);
-
-      let finalRole = roleSelectVal;
-      if (roleSelectVal === 'Khác') {
-        finalRole = document.getElementById('editCustomRoleInput').value.trim() || 'Thành viên cá nhân';
-      }
-
-      if (!name) return;
-      appState.profile.name = name;
-      appState.profile.role = finalRole;
-      appState.profile.birthYear = birthYear;
-
-      saveState(appState);
-      closeEditProfileModal();
-      renderMainApp();
-      showToast('Đã cập nhật thông tin hồ sơ cá nhân.', 'success');
-    }
-
-    function openResetAllModal() {
-      document.getElementById('resetAllModal').classList.remove('hidden');
-    }
-
-    function closeResetAllModal() {
-      document.getElementById('resetAllModal').classList.add('hidden');
-    }
-
-    function confirmResetAllData() {
-      localStorage.removeItem(STORAGE_KEY);
-      appState = null;
-      if (sleepChartInstance) {
-        sleepChartInstance.destroy();
-        sleepChartInstance = null;
-      }
-      closeResetAllModal();
-      document.getElementById('onboardingForm').reset();
-      showOnboardingView();
-      showToast('Đã xóa toàn bộ dữ liệu. Vui lòng thiết lập hồ sơ mới.', 'info');
-    }
-
-    // =========================================================================
-    // 5. QUẢN LÝ LỊCH NHẮC HÔM NAY (3 MẶC ĐỊNH + UỐNG NƯỚC +250ML + CRUD)
-    // =========================================================================
-    function getCategoryMeta(cat) {
-      switch (cat) {
-        case 'medicine':
-          return {
-            label: 'Thuốc & Bổ sung',
-            icon: 'pill',
-            badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
-          };
-        case 'sleep':
-          return {
-            label: 'Giấc ngủ',
-            icon: 'moon',
-            badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-          };
-        default:
-          return {
-            label: 'Thói quen sinh hoạt',
-            icon: 'sparkles',
-            badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
-          };
-      }
-    }
-
-    function toggleAddReminderForm(forceState, editItem = null) {
-      const form = document.getElementById('reminderForm');
-      const isHidden = form.classList.contains('hidden');
-      const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
-
-      if (shouldShow) {
-        form.classList.remove('hidden');
-        if (editItem) {
-          document.getElementById('reminderFormTitle').textContent = 'Chỉnh sửa lịch nhắc';
-          document.getElementById('editingReminderId').value = editItem.id;
-          document.getElementById('remTitle').value = editItem.title;
-          document.getElementById('remCategory').value = editItem.category;
-          document.getElementById('remTime').value = editItem.time;
-          document.getElementById('remFreq').value = editItem.frequency;
-          document.getElementById('remNote').value = editItem.note || '';
+      let shortSleepStreak = 0;
+      for (let i = logs.length - 1; i >= 0; i--) {
+        if (Number(logs[i].sleepHours) < 6.5) {
+          shortSleepStreak++;
         } else {
-          document.getElementById('reminderFormTitle').textContent = 'Tạo lịch nhắc mới';
-          document.getElementById('editingReminderId').value = '';
-          form.reset();
-          document.getElementById('remTime').value = '08:00';
+          break;
         }
-        document.getElementById('remTitle').focus();
-      } else {
-        form.classList.add('hidden');
-        document.getElementById('editingReminderId').value = '';
-        form.reset();
       }
-    }
-
-    function openEditReminder(id) {
-      const item = appState.reminders.find((r) => r.id === id);
-      if (!item) return;
-      toggleAddReminderForm(true, item);
-    }
-
-    function handleSaveReminder(event) {
-      event.preventDefault();
-      const editingId = document.getElementById('editingReminderId').value;
-      const title = document.getElementById('remTitle').value.trim();
-      const category = document.getElementById('remCategory').value;
-      const time = document.getElementById('remTime').value;
-      const frequency = document.getElementById('remFreq').value;
-      const note = document.getElementById('remNote').value.trim();
-
-      if (!title) return;
-
-      if (editingId) {
-        const target = appState.reminders.find((r) => r.id === editingId);
-        if (target) {
-          target.title = title;
-          target.category = category;
-          target.time = time;
-          target.frequency = frequency;
-          target.note = note;
-        }
-        showToast('Đã cập nhật lịch nhắc.', 'success');
-      } else {
-        appState.reminders.push({
-          id: 'rem-' + Date.now(),
-          title,
-          category,
-          time,
-          frequency,
-          note,
-          status: 'pending',
-          isWaterTracker: false,
+      if (shortSleepStreak >= 2) {
+        alerts.push({
+          type: shortSleepStreak >= 3 ? "danger" : "warn",
+          text: t("alertShortSleep").replace("{n}", String(shortSleepStreak))
         });
-        showToast('Đã thêm lịch nhắc mới.', 'success');
       }
 
-      appState.reminders.sort((a, b) => a.time.localeCompare(b.time));
-      syncTodayAdherenceIfLogged();
-      saveState(appState);
-      toggleAddReminderForm(false);
-      renderMainApp();
-    }
-
-    function addWaterIntake(id, amountMl = 250) {
-      const item = appState.reminders.find((r) => r.id === id);
-      if (!item || !item.isWaterTracker) return;
-
-      item.waterMl = Math.min(item.waterGoalMl, (item.waterMl || 0) + amountMl);
-      if (item.waterMl >= item.waterGoalMl) {
-        item.status = 'done';
-        showToast('Tuyệt vời! Bạn đã hoàn thành mục tiêu uống đủ 1,5L nước hôm nay.', 'success');
-      } else {
-        showToast(`Đã ghi nhận +${amountMl}ml nước (${item.waterMl}/${item.waterGoalMl}ml).`, 'info');
-      }
-
-      syncTodayAdherenceIfLogged();
-      saveState(appState);
-      renderMainApp();
-    }
-
-    function setReminderStatus(id, newStatus) {
-      const item = appState.reminders.find((r) => r.id === id);
-      if (!item) return;
-
-      item.status = newStatus;
-      if (item.isWaterTracker) {
-        if (newStatus === 'done') {
-          item.waterMl = item.waterGoalMl;
-        } else if (newStatus === 'pending') {
-          item.waterMl = 0;
+      let lowEnergyStreak = 0;
+      for (let i = logs.length - 1; i >= 0; i--) {
+        if (Number(logs[i].energy) <= 2) {
+          lowEnergyStreak++;
+        } else {
+          break;
         }
       }
-
-      syncTodayAdherenceIfLogged();
-      saveState(appState);
-      renderMainApp();
-
-      if (newStatus === 'done') {
-        showToast(`Đã hoàn thành: "${item.title}"`, 'success');
-      } else if (newStatus === 'skipped') {
-        showToast(`Đã đánh dấu bỏ qua: "${item.title}"`, 'info');
+      if (lowEnergyStreak >= 2) {
+        alerts.push({
+          type: "warn",
+          text: t("alertLowEnergy").replace("{n}", String(lowEnergyStreak))
+        });
       }
-    }
 
-    function deleteReminder(id) {
-      appState.reminders = appState.reminders.filter((r) => r.id !== id);
-      syncTodayAdherenceIfLogged();
-      saveState(appState);
-      renderMainApp();
-      showToast('Đã xóa lịch nhắc.', 'info');
-    }
-
-    function getCurrentAdherencePct() {
-      const total = appState.reminders.length;
-      if (total === 0) return 0;
-      const done = appState.reminders.filter((r) => r.status === 'done').length;
-      return Math.round((done / total) * 100);
-    }
-
-    function syncTodayAdherenceIfLogged() {
-      const todayIso = getTodayISO();
-      const existing = appState.dailyLogs.find((d) => d.date === todayIso);
-      if (existing) {
-        existing.adherence = getCurrentAdherencePct();
+      if (!alerts.length) {
+        alerts.push({
+          type: "ok",
+          text: t("alertAllGood")
+        });
       }
+      return alerts;
     }
 
-    function setFilter(filterKey) {
-      currentFilter = filterKey;
-      renderReminders();
+    function renderKPIs() {
+      const total = state.reminders.length;
+      const doneCount = state.reminders.filter((r) => r.done).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById("kpiCompletionVal").textContent = `${doneCount}/${total}`;
+      document.getElementById("kpiCompletionSub").textContent = `${pct}% ${state.lang === "en" ? "completed" : "hoàn thành"}`;
+
+      const waterRem = state.reminders.find((r) => r.kind === "water");
+      const ml = waterRem ? (waterRem.waterMl || 0) : 0;
+      const goal = waterRem ? (waterRem.waterGoal || 1500) : 1500;
+      document.getElementById("kpiWaterVal").textContent = `${ml.toLocaleString()} / ${goal.toLocaleString()} ml`;
+      document.getElementById("kpiWaterSub").textContent = state.lang === "en" ? "Goal 1,500 ml" : "Mục tiêu 1,500 ml";
+
+      const latestLog = state.logs.length ? state.logs[state.logs.length - 1] : null;
+      if (latestLog) {
+        document.getElementById("kpiSleepVal").textContent = `${latestLog.sleepHours} ${t("hoursUnit")}`;
+        document.getElementById("kpiSleepSub").textContent = `${state.lang === "en" ? "Energy" : "Năng lượng"}: ${latestLog.energy}/5`;
+      } else {
+        document.getElementById("kpiSleepVal").textContent = "—";
+        document.getElementById("kpiSleepSub").textContent = state.lang === "en" ? "No check-in yet" : "Chưa ghi nhật ký";
+      }
+
+      const alerts = computeAlerts().filter((a) => a.type !== "ok");
+      document.getElementById("kpiAlertsVal").textContent = String(alerts.length);
+      document.getElementById("kpiAlertsSub").textContent = `${state.logs.length} ${state.lang === "en" ? "day(s) logged" : "ngày có nhật ký"}`;
     }
 
     function renderReminders() {
-      const allReminders = appState.reminders;
-      const total = allReminders.length;
-      const doneCount = allReminders.filter((r) => r.status === 'done').length;
-      const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-
-      document.getElementById('todayProgressText').textContent = `${doneCount}/${total} việc (${pct}%)`;
-      document.getElementById('todayProgressBar').style.width = `${pct}%`;
-
-      document.querySelectorAll('.filter-chip').forEach((btn) => {
-        const isActive = btn.dataset.filter === currentFilter;
-        btn.className = isActive
-          ? 'filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap bg-slate-900 text-white border-slate-900 transition-colors'
-          : 'filter-chip px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors';
+      const listEl = document.getElementById("reminderList");
+      const filtered = state.reminders.filter((r) => {
+        if (state.filter === "pending") return !r.done;
+        if (state.filter === "done") return r.done;
+        return true;
       });
 
-      const filtered =
-        currentFilter === 'all'
-          ? allReminders
-          : allReminders.filter((r) => r.category === currentFilter);
+      document.querySelectorAll(".chip-btn[data-filter]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-filter") === state.filter);
+      });
 
-      const listEl = document.getElementById('remindersList');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60">
-            <p class="text-sm font-medium text-slate-600">Chưa có lịch nhắc nào trong mục này</p>
-            <p class="text-xs text-slate-400 mt-1">Bấm "+ Thêm lịch nhắc" ở góc trên để tạo mới.</p>
-          </div>
-        `;
-        lucide.createIcons();
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem; padding:12px 0;">${t("noRemindersMatch")}</p>`;
         return;
       }
 
-      listEl.innerHTML = filtered
-        .map((rem) => {
-          const meta = getCategoryMeta(rem.category);
-          const isDone = rem.status === 'done';
-          const isSkipped = rem.status === 'skipped';
-
-          let wrapperClass = 'bg-white border-slate-200 hover:border-slate-300';
-          if (isDone) wrapperClass = 'bg-slate-50/90 border-slate-200/80';
-          if (isSkipped) wrapperClass = 'bg-amber-50/40 border-amber-200/80';
-
-          // Thanh theo dõi riêng cho mục tiêu uống 1,5L nước
-          let waterBlockHtml = '';
-          if (rem.isWaterTracker) {
-            const currentMl = rem.waterMl || 0;
-            const goalMl = rem.waterGoalMl || 1500;
-            const waterPct = Math.min(100, Math.round((currentMl / goalMl) * 100));
-            waterBlockHtml = `
-              <div class="mt-2 pt-2 border-t border-slate-100 space-y-1.5">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span class="font-medium text-slate-600 flex items-center gap-1">
-                    <i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-600"></i>
-                    <span>Đã uống: <strong>${currentMl}ml</strong> / ${goalMl}ml</span>
-                  </span>
-                  <span class="font-semibold text-sky-700">${waterPct}%</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: ${waterPct}%"></div>
-                </div>
-              </div>
-            `;
-          }
-
-          return `
-            <div class="rounded-xl border p-3.5 transition-colors ${wrapperClass}">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div class="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
-                  <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 shrink-0 tabular-nums">
-                    ${rem.time}
-                  </div>
-                  <div class="min-w-0 flex-1 space-y-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border ${meta.badgeClass}">
-                        <i data-lucide="${meta.icon}" class="w-3 h-3"></i>
-                        <span>${meta.label}</span>
-                      </span>
-                      <span class="text-[11px] text-slate-400">• ${escapeHtml(rem.frequency)}</span>
-                      ${
-                        isSkipped
-                          ? '<span class="text-[11px] font-medium text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">Đã bỏ qua</span>'
-                          : ''
-                      }
-                    </div>
-                    <h3 class="text-sm font-semibold ${
-                      isDone ? 'line-through text-slate-400' : 'text-slate-900'
-                    } break-words">
-                      ${escapeHtml(rem.title)}
-                    </h3>
-                    ${
-                      rem.note
-                        ? `<p class="text-xs text-slate-500 break-words leading-relaxed">${escapeHtml(rem.note)}</p>`
-                        : ''
-                    }
-                    ${waterBlockHtml}
-                  </div>
-                </div>
-
-                <!-- Nhóm nút thao tác 1 chạm -->
-                <div class="flex flex-wrap items-center gap-1.5 self-end sm:self-center shrink-0">
-                  ${
-                    rem.isWaterTracker && rem.status === 'pending'
-                      ? `
-                        <button
-                          onclick="addWaterIntake('${rem.id}', 250)"
-                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition-colors"
-                          title="Cộng thêm 250ml nước"
-                        >
-                          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                          <span>+250ml</span>
-                        </button>
-                      `
-                      : ''
-                  }
-                  ${
-                    rem.status === 'pending'
-                      ? `
-                        <button
-                          onclick="setReminderStatus('${rem.id}', 'done')"
-                          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors"
-                        >
-                          <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                          <span>Hoàn thành</span>
-                        </button>
-                        <button
-                          onclick="setReminderStatus('${rem.id}', 'skipped')"
-                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
-                        >
-                          <span>Bỏ qua</span>
-                        </button>
-                      `
-                      : `
-                        <button
-                          onclick="setReminderStatus('${rem.id}', 'pending')"
-                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
-                        >
-                          <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-                          <span>Hoàn tác</span>
-                        </button>
-                      `
-                  }
-                  <button
-                    onclick="openEditReminder('${rem.id}')"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                    title="Chỉnh sửa lịch nhắc"
-                    aria-label="Chỉnh sửa lịch nhắc"
-                  >
-                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                  </button>
-                  <button
-                    onclick="deleteReminder('${rem.id}')"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors"
-                    title="Xóa lịch nhắc"
-                    aria-label="Xóa lịch nhắc"
-                  >
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
+      listEl.innerHTML = filtered.map((r) => {
+        let extraHtml = "";
+        if (r.kind === "water") {
+          const ml = r.waterMl || 0;
+          const goal = r.waterGoal || 1500;
+          const widthPct = Math.min(100, Math.round((ml / goal) * 100));
+          extraHtml = `
+            <div class="water-bar-wrap">
+              <div class="water-bar-fill" style="width:${widthPct}%"></div>
             </div>
           `;
-        })
-        .join('');
+        }
 
-      lucide.createIcons();
-    }
+        const waterBtn = r.kind === "water"
+          ? `<button type="button" class="btn-secondary" data-water-add="${r.id}">${t("btnAdd250")}</button>`
+          : "";
 
-    // =========================================================================
-    // 6. NHẬT KÝ HÔM NAY & BIỂU ĐỒ DỮ LIỆU THỰC TẾ
-    // =========================================================================
-    function updateSleepDisplay(val) {
-      document.getElementById('sleepHoursDisplay').textContent = `${parseFloat(val).toFixed(1)} giờ`;
-    }
-
-    function selectEnergy(val) {
-      selectedEnergy = val;
-      renderEnergySelector();
-    }
-
-    function renderEnergySelector() {
-      const container = document.getElementById('energySelector');
-      container.innerHTML = ENERGY_LEVELS.map((item) => {
-        const isSelected = selectedEnergy === item.value;
-        const styleClass = isSelected
-          ? 'bg-brand-50 border-brand-600 text-brand-800 font-semibold'
-          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
+        const delBtn = !r.isDefault
+          ? `<button type="button" class="btn-ghost" data-del-rem="${r.id}" aria-label="${t("btnDelete")}"><i data-lucide="trash-2" class="icon-sm"></i></button>`
+          : "";
 
         return `
-          <button
-            type="button"
-            onclick="selectEnergy(${item.value})"
-            class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-center transition-colors min-w-0 ${styleClass}"
-          >
-            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
-            <span class="text-[10px] sm:text-[11px] leading-tight truncate w-full px-0.5">${item.label}</span>
-          </button>
-        `;
-      }).join('');
-      lucide.createIcons();
-    }
-
-    function renderJournalForm() {
-      const todayIso = getTodayISO();
-      const todayLog = appState.dailyLogs.find((d) => d.date === todayIso);
-      const savedTag = document.getElementById('journalSavedTag');
-
-      if (todayLog) {
-        document.getElementById('sleepHoursRange').value = todayLog.sleep;
-        updateSleepDisplay(todayLog.sleep);
-        selectedEnergy = todayLog.energy;
-        document.getElementById('journalNoteInput').value = todayLog.note || '';
-        savedTag.classList.remove('hidden');
-      } else {
-        document.getElementById('sleepHoursRange').value = 7.0;
-        updateSleepDisplay(7.0);
-        selectedEnergy = 3;
-        document.getElementById('journalNoteInput').value = '';
-        savedTag.classList.add('hidden');
-      }
-      renderEnergySelector();
-    }
-
-    function saveTodayJournal() {
-      const sleepHours = parseFloat(document.getElementById('sleepHoursRange').value);
-      const note = document.getElementById('journalNoteInput').value.trim();
-      const todayIso = getTodayISO();
-      const adherence = getCurrentAdherencePct();
-
-      const existingIdx = appState.dailyLogs.findIndex((d) => d.date === todayIso);
-      const entry = {
-        date: todayIso,
-        label: formatShortDate(todayIso),
-        sleep: sleepHours,
-        energy: selectedEnergy,
-        adherence,
-        note,
-      };
-
-      if (existingIdx >= 0) {
-        appState.dailyLogs[existingIdx] = entry;
-      } else {
-        appState.dailyLogs.push(entry);
-        // Giữ tối đa 7 ngày thực tế gần nhất
-        if (appState.dailyLogs.length > 7) {
-          appState.dailyLogs = appState.dailyLogs.slice(-7);
-        }
-      }
-
-      saveState(appState);
-      renderMainApp();
-      showToast('Đã lưu nhật ký hôm nay và cập nhật phân tích xu hướng!', 'success');
-    }
-
-    // =========================================================================
-    // 7. PHÂN TÍCH XU HƯỚNG & CẢNH BÁO TỪ DỮ LIỆU THỰC TẾ
-    // =========================================================================
-    function analyzeRealTrends() {
-      const logs = appState.dailyLogs;
-      const reminders = appState.reminders;
-      const skippedCount = reminders.filter((r) => r.status === 'skipped').length;
-      const ageInfo = getAgeInfo(appState.profile.birthYear, appState.profile.role);
-
-      const alerts = [];
-
-      // Trường hợp 1: Chưa có dữ liệu nhật ký nào và chưa bỏ qua lịch nhắc nào
-      if (logs.length === 0 && skippedCount === 0) {
-        alerts.push({
-          type: 'neutral',
-          icon: 'info',
-          title: 'Chưa đủ dữ liệu lịch sử để đánh giá xu hướng',
-          description: `Hãy đánh dấu hoàn thành các lịch nhắc hôm nay và bấm "Lưu nhật ký hôm nay" để CareNote bắt đầu phân tích giấc ngủ và nề nếp sinh hoạt của bạn.`,
-        });
-        return { alerts, hasWarning: false, isEmpty: true };
-      }
-
-      // Kiểm tra giấc ngủ từ dữ liệu thực tế đã lưu
-      if (logs.length > 0) {
-        const latest = logs[logs.length - 1];
-        let consecutiveLowSleep = 0;
-        for (let i = logs.length - 1; i >= 0; i--) {
-          if (logs[i].sleep < 6.5) {
-            consecutiveLowSleep++;
-          } else {
-            break;
-          }
-        }
-
-        if (consecutiveLowSleep >= 2) {
-          alerts.push({
-            type: 'danger',
-            icon: 'moon-star',
-            title: `Cảnh báo thiếu ngủ ${consecutiveLowSleep} ngày liên tiếp (< 6.5 giờ)`,
-            description: `Dữ liệu thực tế cho thấy bạn ngủ dưới 6.5 giờ trong ${consecutiveLowSleep} ngày liền. Ở độ tuổi ${ageInfo.age} (${appState.profile.role}), khuyến nghị ngủ ${ageInfo.rangeLabel}.`,
-          });
-        } else if (latest.sleep < 6.5) {
-          alerts.push({
-            type: 'warning',
-            icon: 'moon',
-            title: `Thời lượng ngủ gần nhất thấp (${latest.sleep.toFixed(1)} giờ)`,
-            description: `Bạn ngủ ít hơn mức 6.5 giờ. Hãy ưu tiên hoàn thành lịch "Ngừng dùng màn hình và chuẩn bị đi ngủ" lúc 22:30 tối nay.`,
-          });
-        }
-
-        // Kiểm tra mức năng lượng thấp
-        if (latest.energy <= 2) {
-          alerts.push({
-            type: 'warning',
-            icon: 'battery-low',
-            title: `Mức năng lượng ghi nhận hôm nay thấp (${latest.energy}/5)`,
-            description: `Thể trạng đang hơi mệt. Đừng quên nghỉ mắt 5 phút theo quy tắc 20-20-20 và uống đủ 1,5L nước chia nhỏ trong ngày.`,
-          });
-        }
-      }
-
-      // Kiểm tra lịch nhắc bị bỏ qua trong ngày
-      if (skippedCount > 0) {
-        alerts.push({
-          type: 'warning',
-          icon: 'bell-off',
-          title: `Có ${skippedCount} lịch nhắc bị đánh dấu bỏ qua hôm nay`,
-          description: `Nếu khung giờ chưa thuận tiện với lịch học hoặc làm việc, bạn có thể bấm biểu tượng bút chì để đổi giờ nhắc phù hợp hơn.`,
-        });
-      }
-
-      // Nếu đã có dữ liệu thật và mọi chỉ số đều tốt
-      if (alerts.length === 0) {
-        const avgSleep = (logs.reduce((s, d) => s + d.sleep, 0) / logs.length).toFixed(1);
-        alerts.push({
-          type: 'good',
-          icon: 'shield-check',
-          title: `Thói quen sinh hoạt đang duy trì tốt (${logs.length} ngày ghi nhận)`,
-          description: `Thời lượng ngủ trung bình thực tế đạt ${avgSleep} giờ/ngày và không phát hiện lịch nhắc nào bị bỏ lỡ. Hãy tiếp tục duy trì!`,
-        });
-      }
-
-      const hasWarning = alerts.some((a) => a.type === 'danger' || a.type === 'warning');
-      return { alerts, hasWarning, isEmpty: false };
-    }
-
-    function renderTrendAlerts() {
-      const { alerts, hasWarning, isEmpty } = analyzeRealTrends();
-      const badge = document.getElementById('overallStatusBadge');
-      const container = document.getElementById('alertsList');
-
-      if (isEmpty) {
-        badge.className =
-          'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-center shrink-0';
-        badge.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i><span>Chờ ghi nhận hôm nay</span>`;
-      } else if (hasWarning) {
-        badge.className =
-          'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-center shrink-0';
-        badge.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>${alerts.length} lưu ý cần quan tâm</span>`;
-      } else {
-        badge.className =
-          'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-100 self-start sm:self-center shrink-0';
-        badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Trạng thái tích cực</span>`;
-      }
-
-      container.innerHTML = alerts
-        .map((alert) => {
-          let cardStyle = 'bg-slate-50 border-slate-200 text-slate-800';
-          let iconWrap = 'bg-slate-700 text-white';
-
-          if (alert.type === 'good') {
-            cardStyle = 'bg-brand-50/60 border-brand-200/80 text-slate-900';
-            iconWrap = 'bg-brand-600 text-white';
-          } else if (alert.type === 'danger') {
-            cardStyle = 'bg-red-50/70 border-red-200 text-slate-900';
-            iconWrap = 'bg-red-700 text-white';
-          } else if (alert.type === 'warning') {
-            cardStyle = 'bg-amber-50/70 border-amber-200 text-slate-900';
-            iconWrap = 'bg-amber-700 text-white';
-          }
-
-          return `
-            <div class="rounded-xl border p-3.5 flex items-start gap-3 ${cardStyle}">
-              <div class="w-8 h-8 rounded-lg ${iconWrap} flex items-center justify-center shrink-0 mt-0.5">
-                <i data-lucide="${alert.icon}" class="w-4 h-4"></i>
-              </div>
-              <div class="space-y-1 min-w-0">
-                <h3 class="text-xs sm:text-sm font-semibold text-slate-900 break-words">${alert.title}</h3>
-                <p class="text-xs text-slate-600 leading-relaxed break-words">${alert.description}</p>
+          <div class="reminder-item ${r.done ? "done" : ""}">
+            <div class="reminder-main">
+              <button type="button" class="check-btn ${r.done ? "checked" : ""}" data-toggle-rem="${r.id}" aria-label="${r.done ? t("btnUndo") : t("btnDone")}">
+                ${r.done ? '<i data-lucide="check" class="icon-sm"></i>' : ""}
+              </button>
+              <div style="min-width:0; flex:1;">
+                <div class="reminder-title">${escapeHtml(r.title)}</div>
+                ${r.desc ? `<div class="reminder-desc">${escapeHtml(r.desc)}</div>` : ""}
+                <div class="reminder-meta">
+                  <span class="badge"><i data-lucide="clock" class="icon-sm"></i> ${escapeHtml(r.time || "08:00")}</span>
+                  <span class="badge badge-teal">${escapeHtml(getCategoryLabel(r.category))}</span>
+                </div>
+                ${extraHtml}
               </div>
             </div>
-          `;
-        })
-        .join('');
+            <div class="reminder-actions">
+              ${waterBtn}
+              <button type="button" class="btn-secondary" data-toggle-rem="${r.id}">
+                ${r.done ? t("btnUndo") : t("btnDone")}
+              </button>
+              ${delBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (window.lucide) lucide.createIcons();
     }
 
-    function renderChartAndStats() {
-      const logs = appState.dailyLogs;
-      const todayAdherence = getCurrentAdherencePct();
+    function getCategoryLabel(cat) {
+      const map = {
+        habit: t("catHabit"),
+        medication: t("catMed"),
+        sleep: t("catSleep"),
+        study: t("catStudy")
+      };
+      return map[cat] || t("catHabit");
+    }
 
-      document.getElementById('recordedDaysSubtext').textContent = `${logs.length}/7 ngày đã ghi nhận dữ liệu thực tế`;
-      document.getElementById('recordedCountPill').textContent = `${logs.length} ngày`;
+    function renderAlerts() {
+      const alerts = computeAlerts();
+      const dashContainer = document.getElementById("dashboardAlerts");
+      const trendsContainer = document.getElementById("trendsAlertsList");
 
-      const emptyBox = document.getElementById('emptyChartPlaceholder');
-      const canvasWrap = document.getElementById('chartCanvasWrapper');
-
-      if (logs.length === 0) {
-        document.getElementById('avgSleepStat').textContent = '--';
-        document.getElementById('avgAdherenceStat').textContent = `${todayAdherence}%`;
-        document.getElementById('avgEnergyStat').textContent = '--';
-
-        emptyBox.classList.remove('hidden');
-        canvasWrap.classList.add('hidden');
-        if (sleepChartInstance) {
-          sleepChartInstance.destroy();
-          sleepChartInstance = null;
-        }
+      if (!alerts.length) {
+        const emptyMsg = `<p style="color:var(--text-muted); font-size:0.86rem;">${t("noLogsYet")}</p>`;
+        dashContainer.innerHTML = emptyMsg;
+        trendsContainer.innerHTML = emptyMsg;
         return;
       }
 
-      // Có ít nhất 1 ngày dữ liệu thực tế
-      const avgSleep = logs.reduce((s, d) => s + d.sleep, 0) / logs.length;
-      const avgAdherence = Math.round(logs.reduce((s, d) => s + d.adherence, 0) / logs.length);
-      const avgEnergy = logs.reduce((s, d) => s + d.energy, 0) / logs.length;
+      const html = alerts.map((a) => `
+        <div class="alert-box ${a.type}">
+          <i data-lucide="${a.type === "ok" ? "check-circle-2" : "alert-triangle"}" class="icon-svg"></i>
+          <div>${escapeHtml(a.text)}</div>
+        </div>
+      `).join("");
 
-      document.getElementById('avgSleepStat').textContent = `${avgSleep.toFixed(1)}h`;
-      document.getElementById('avgAdherenceStat').textContent = `${avgAdherence}%`;
-      document.getElementById('avgEnergyStat').textContent = `${avgEnergy.toFixed(1)}/5`;
+      dashContainer.innerHTML = html;
+      trendsContainer.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
 
-      emptyBox.classList.add('hidden');
-      canvasWrap.classList.remove('hidden');
+    function syncManualInputsToState() {
+      const dKey = DAY_KEYS.includes(state.schedule.manualActiveDay) ? state.schedule.manualActiveDay : "2";
+      state.schedule.manualGrid = normalizeManualGrid(state.schedule.manualGrid);
+      document.querySelectorAll(".manual-period-input").forEach((inputEl) => {
+        const idx = parseInt(inputEl.getAttribute("data-manual-period"), 10);
+        if (!Number.isNaN(idx) && idx >= 0 && idx < PERIOD_COUNT) {
+          state.schedule.manualGrid[dKey][idx] = inputEl.value;
+        }
+      });
+    }
 
-      const ctx = document.getElementById('sleepTrendChart').getContext('2d');
-      if (sleepChartInstance) {
-        sleepChartInstance.destroy();
+    function renderManualScheduleTable() {
+      state.schedule.manualGrid = normalizeManualGrid(state.schedule.manualGrid);
+      if (!DAY_KEYS.includes(state.schedule.manualActiveDay)) {
+        state.schedule.manualActiveDay = "2";
       }
 
-      const labels = logs.map((d) => d.label);
-      const sleepValues = logs.map((d) => d.sleep);
-      const barColors = sleepValues.map((v) => (v < 6.5 ? '#D97706' : '#0D9488'));
+      const dKey = state.schedule.manualActiveDay;
+      const tabsEl = document.getElementById("manualDayTabs");
+      tabsEl.innerHTML = DAY_KEYS.map((d) => `
+        <button type="button" class="day-tab-btn ${dKey === d ? "active" : ""}" data-manual-day="${d}">
+          ${escapeHtml(t("dayNames")[d] || d)}
+        </button>
+      `).join("");
 
-      sleepChartInstance = new Chart(ctx, {
-        type: 'bar',
+      const periods = state.schedule.manualGrid[dKey] || Array(PERIOD_COUNT).fill("");
+      const tbody = document.getElementById("manualTableBody");
+      tbody.innerHTML = Array.from({ length: PERIOD_COUNT }, (_, idx) => {
+        const val = periods[idx] || "";
+        return `
+          <tr>
+            <td><span class="tkb-period-pill">${escapeHtml(t("periodLabel"))} ${idx + 1}</span></td>
+            <td>
+              <input
+                type="text"
+                class="form-input manual-period-input"
+                data-manual-period="${idx}"
+                value="${escapeHtml(val)}"
+                placeholder="${escapeHtml(t("manualPeriodPlaceholder"))}"
+                aria-label="${escapeHtml(t("periodLabel"))} ${idx + 1}"
+              />
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderScheduleView() {
+      const isStudent = state.profile.role === "student";
+      const schoolBox = document.getElementById("studentSchoolBox");
+      const customEditor = document.getElementById("customScheduleEditor");
+      const cptDisplay = document.getElementById("cptTimetableDisplay");
+
+      if (isStudent) {
+        schoolBox.style.display = "block";
+        document.getElementById("btnCptYes").classList.toggle("active", state.schedule.isCptStudent === true);
+        document.getElementById("btnCptNo").classList.toggle("active", state.schedule.isCptStudent === false);
+
+        if (state.schedule.isCptStudent === true) {
+          document.getElementById("cptClassSelectWrap").style.display = "block";
+          customEditor.style.display = "none";
+          customEditor.classList.remove("with-divider");
+          cptDisplay.style.display = "block";
+          renderCptTimetable();
+        } else if (state.schedule.isCptStudent === false) {
+          document.getElementById("cptClassSelectWrap").style.display = "none";
+          cptDisplay.style.display = "none";
+          customEditor.style.display = "block";
+          customEditor.classList.add("with-divider");
+          renderManualScheduleTable();
+        } else {
+          document.getElementById("cptClassSelectWrap").style.display = "none";
+          cptDisplay.style.display = "none";
+          customEditor.style.display = "none";
+          customEditor.classList.remove("with-divider");
+        }
+      } else {
+        schoolBox.style.display = "none";
+        cptDisplay.style.display = "none";
+        customEditor.style.display = "block";
+        customEditor.classList.remove("with-divider");
+        renderManualScheduleTable();
+      }
+    }
+
+    function renderCptTimetable() {
+      const cls = state.schedule.cptClass || "11T2";
+      const classMap = TKB_DATA[cls];
+      if (!classMap) return;
+
+      if (!DAY_KEYS.includes(state.schedule.activeDay)) {
+        state.schedule.activeDay = "2";
+      }
+
+      document.getElementById("tkbClassHeading").textContent =
+        state.lang === "en" ? `Class ${cls} Timetable` : `Thời khóa biểu lớp ${cls}`;
+
+      const tabsEl = document.getElementById("tkbDayTabs");
+      tabsEl.innerHTML = DAY_KEYS.map((d) => `
+        <button type="button" class="day-tab-btn ${state.schedule.activeDay === d ? "active" : ""}" data-tkb-day="${d}">
+          ${escapeHtml(t("dayNames")[d] || d)}
+        </button>
+      `).join("");
+
+      const periods = classMap[state.schedule.activeDay] || [];
+      const tbody = document.getElementById("tkbTableBody");
+      tbody.innerHTML = periods.map((subj, idx) => {
+        const cleanSubj = subj && subj.trim() ? subj.trim() : "";
+        return `
+          <tr>
+            <td><span class="tkb-period-pill">${escapeHtml(t("periodLabel"))} ${idx + 1}</span></td>
+            <td>${cleanSubj ? escapeHtml(cleanSubj) : `<span class="tkb-empty">${escapeHtml(t("emptyPeriod"))}</span>`}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTrendsChart() {
+      const badge = document.getElementById("loggedDaysBadge");
+      badge.textContent = `${state.logs.length} ${t("daysLoggedSuffix")}`;
+
+      if (typeof Chart === "undefined") return;
+
+      const ctx = document.getElementById("trendsChart").getContext("2d");
+      const labels = state.logs.map((l) => l.dateLabel);
+      const sleepData = state.logs.map((l) => Number(l.sleepHours));
+      const energyData = state.logs.map((l) => Number(l.energy));
+
+      if (trendsChartInstance) {
+        trendsChartInstance.destroy();
+      }
+
+      trendsChartInstance = new Chart(ctx, {
+        type: "line",
         data: {
           labels,
           datasets: [
             {
-              type: 'line',
-              label: 'Mốc 6.5h tối thiểu',
-              data: labels.map(() => 6.5),
-              borderColor: '#B45309',
-              borderWidth: 1.5,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              fill: false,
-              order: 1,
+              label: state.lang === "en" ? "Sleep (hours)" : "Giấc ngủ (giờ)",
+              data: sleepData,
+              borderColor: "#0f766e",
+              backgroundColor: "rgba(15, 118, 110, 0.12)",
+              tension: 0.3,
+              fill: true
             },
             {
-              type: 'bar',
-              label: 'Giờ ngủ thực tế',
-              data: sleepValues,
-              backgroundColor: barColors,
-              borderRadius: 6,
-              maxBarThickness: 32,
-              order: 2,
-            },
-          ],
+              label: state.lang === "en" ? "Energy (1–5)" : "Năng lượng (1–5)",
+              data: energyData,
+              borderColor: "#0284c7",
+              backgroundColor: "rgba(2, 132, 199, 0.08)",
+              tension: 0.3,
+              fill: false
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0F172A',
-              padding: 10,
-              cornerRadius: 8,
-              callbacks: {
-                label: function (context) {
-                  if (context.dataset.type === 'line') {
-                    return 'Ngưỡng cảnh báo thiếu ngủ: 6.5 giờ';
-                  }
-                  const item = logs[context.dataIndex];
-                  return [
-                    `Giấc ngủ: ${item.sleep.toFixed(1)} giờ`,
-                    `Hoàn thành lịch: ${item.adherence}%`,
-                    `Năng lượng: ${item.energy}/5`,
-                  ];
-                },
-              },
-            },
-          },
           scales: {
             y: {
               beginAtZero: true,
-              max: 10,
-              ticks: {
-                stepSize: 2,
-                font: { family: 'Inter', size: 11 },
-                color: '#64748B',
-                callback: (v) => v + 'h',
-              },
-              grid: { color: '#F1F5F9' },
-              border: { display: false },
-            },
-            x: {
-              ticks: {
-                font: { family: 'Inter', size: 11, weight: '500' },
-                color: '#475569',
-              },
-              grid: { display: false },
-              border: { display: false },
-            },
-          },
-        },
+              suggestedMax: 10
+            }
+          }
+        }
       });
     }
 
-    // =========================================================================
-    // 8. ĐIỀU HƯỚNG MÀN HÌNH & TIỆN ÍCH RESPONSIVE
-    // =========================================================================
-    function showOnboardingView() {
-      document.getElementById('onboardingView').classList.remove('hidden');
-      document.getElementById('mainAppView').classList.add('hidden');
-      initOnboardingScreen();
-      lucide.createIcons();
-    }
-
-    function showAppView() {
-      document.getElementById('onboardingView').classList.add('hidden');
-      document.getElementById('mainAppView').classList.remove('hidden');
-      renderMainApp();
-    }
-
-    function renderMainApp() {
-      if (!appState || !appState.profile) {
-        showOnboardingView();
-        return;
-      }
-
-      const { name, role, birthYear } = appState.profile;
-      const ageInfo = getAgeInfo(birthYear, role);
-
-      document.getElementById('headerUserName').textContent = name;
-      document.getElementById('headerUserMeta').textContent = `${role} • ${birthYear} (${ageInfo.age} tuổi)`;
-      document.getElementById('greetingText').textContent = `Xin chào, ${name} (${role})`;
-      document.getElementById('currentDateLabel').textContent = formatVietnameseToday();
-      document.getElementById('sidebarAgeTip').textContent =
-        `Độ tuổi ${ageInfo.age}: khuyến nghị ngủ ${ageInfo.rangeLabel} và uống đủ 1,5L nước mỗi ngày.`;
-      document.getElementById('recommendedSleepHint').textContent = `Khuyến nghị: ${ageInfo.rangeLabel}`;
-
-      renderTrendAlerts();
+    function renderAll() {
+      renderProfile();
+      renderKPIs();
       renderReminders();
-      renderJournalForm();
-      renderChartAndStats();
-      lucide.createIcons();
-    }
-
-    function scrollToSection(sectionId) {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      renderAlerts();
+      renderScheduleView();
+      if (activeView === "trends") {
+        renderTrendsChart();
+      }
+      if (window.lucide) {
+        lucide.createIcons();
       }
     }
 
     function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const isSuccess = type === 'success';
-      toast.className = `pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-sm transition-opacity duration-300 bg-white ${
-        isSuccess ? 'border-brand-200 text-slate-900' : 'border-slate-200 text-slate-800'
-      }`;
-      toast.innerHTML = `
-        <i data-lucide="${isSuccess ? 'check-circle-2' : 'info'}" class="w-4 h-4 ${
-        isSuccess ? 'text-brand-600' : 'text-slate-500'
-      } shrink-0"></i>
-        <span class="break-words">${escapeHtml(message)}</span>
-      `;
-      container.appendChild(toast);
-      lucide.createIcons();
+    // Event Wiring
+    document.addEventListener("click", (e) => {
+      const langBtn = e.target.closest('[data-action="toggle-lang"]');
+      if (langBtn) {
+        syncManualInputsToState();
+        state.lang = state.lang === "vi" ? "en" : "vi";
+        saveState();
+        applyTranslations();
+        return;
+      }
 
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
-    }
+      const openOnbBtn = e.target.closest('[data-action="open-onboarding"]');
+      if (openOnbBtn) {
+        document.getElementById("onbName").value = state.profile.name || "";
+        document.getElementById("onbBirthYear").value = String(state.profile.birthYear || 2009);
+        document.getElementById("onbCustomRole").value = state.profile.customRole || "";
+        document.querySelectorAll("#onbRoleGrid .role-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-role") === state.profile.role);
+        });
+        document.getElementById("onbCustomRoleWrap").style.display = state.profile.role === "other" ? "block" : "none";
+        updateAgeHint();
+        document.getElementById("onboardingModal").classList.add("active");
+        return;
+      }
 
-    // Tự động tính lại kích thước biểu đồ khi kéo thay đổi chiều ngang/dọc cửa sổ
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-      if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (sleepChartInstance) {
-          sleepChartInstance.resize();
+      const resetBtn = e.target.closest('[data-action="reset-all"]');
+      if (resetBtn) {
+        if (confirm(t("resetConfirm"))) {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createFreshState();
+          saveState();
+          populateBirthYears();
+          populateCptClasses();
+          applyTranslations();
+          document.getElementById("onboardingModal").classList.add("active");
         }
-      }, 120);
-    });
+        return;
+      }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      if (appState && appState.profile) {
-        showAppView();
-      } else {
-        showOnboardingView();
+      if (e.target.closest('[data-action="go-add"]')) {
+        switchView("add");
+        return;
+      }
+
+      if (e.target.closest('[data-action="go-dashboard"]')) {
+        switchView("dashboard");
+        return;
+      }
+
+      const navBtn = e.target.closest("[data-view]");
+      if (navBtn) {
+        switchView(navBtn.getAttribute("data-view"));
+        return;
+      }
+
+      const filterBtn = e.target.closest(".chip-btn[data-filter]");
+      if (filterBtn) {
+        state.filter = filterBtn.getAttribute("data-filter");
+        saveState();
+        renderReminders();
+        return;
+      }
+
+      const waterAddBtn = e.target.closest("[data-water-add]");
+      if (waterAddBtn) {
+        const id = waterAddBtn.getAttribute("data-water-add");
+        const rem = state.reminders.find((r) => r.id === id);
+        if (rem) {
+          const goal = rem.waterGoal || 1500;
+          rem.waterMl = Math.min(goal, (rem.waterMl || 0) + 250);
+          if (rem.waterMl >= goal) {
+            rem.done = true;
+          }
+          saveState();
+          renderKPIs();
+          renderReminders();
+        }
+        return;
+      }
+
+      const toggleRemBtn = e.target.closest("[data-toggle-rem]");
+      if (toggleRemBtn) {
+        const id = toggleRemBtn.getAttribute("data-toggle-rem");
+        const rem = state.reminders.find((r) => r.id === id);
+        if (rem) {
+          rem.done = !rem.done;
+          if (rem.kind === "water") {
+            rem.waterMl = rem.done ? (rem.waterGoal || 1500) : 0;
+          }
+          saveState();
+          renderKPIs();
+          renderReminders();
+        }
+        return;
+      }
+
+      const delRemBtn = e.target.closest("[data-del-rem]");
+      if (delRemBtn) {
+        const id = delRemBtn.getAttribute("data-del-rem");
+        state.reminders = state.reminders.filter((r) => r.id !== id);
+        saveState();
+        renderKPIs();
+        renderReminders();
+        return;
+      }
+
+      const roleBtn = e.target.closest("#onbRoleGrid .role-btn");
+      if (roleBtn) {
+        const role = roleBtn.getAttribute("data-role");
+        document.querySelectorAll("#onbRoleGrid .role-btn").forEach((b) => {
+          b.classList.toggle("active", b === roleBtn);
+        });
+        document.getElementById("onbCustomRoleWrap").style.display = role === "other" ? "block" : "none";
+        return;
+      }
+
+      const moodBtn = e.target.closest("#moodRow .mood-btn");
+      if (moodBtn) {
+        document.querySelectorAll("#moodRow .mood-btn").forEach((b) => b.classList.remove("active"));
+        moodBtn.classList.add("active");
+        return;
+      }
+
+      if (e.target.id === "btnCptYes") {
+        state.schedule.isCptStudent = true;
+        saveState();
+        renderScheduleView();
+        return;
+      }
+
+      if (e.target.id === "btnCptNo") {
+        state.schedule.isCptStudent = false;
+        saveState();
+        renderScheduleView();
+        return;
+      }
+
+      const tkbDayBtn = e.target.closest("[data-tkb-day]");
+      if (tkbDayBtn) {
+        state.schedule.activeDay = tkbDayBtn.getAttribute("data-tkb-day");
+        saveState();
+        renderCptTimetable();
+        return;
+      }
+
+      const manualDayBtn = e.target.closest("[data-manual-day]");
+      if (manualDayBtn) {
+        syncManualInputsToState();
+        state.schedule.manualActiveDay = manualDayBtn.getAttribute("data-manual-day");
+        saveState();
+        renderManualScheduleTable();
+        return;
+      }
+
+      if (e.target.closest("#btnSyncManualDayReminders")) {
+        syncManualInputsToState();
+        const dKey = state.schedule.manualActiveDay || "2";
+        const dayLabel = t("dayNames")[dKey] || dKey;
+        const periods = (state.schedule.manualGrid && state.schedule.manualGrid[dKey]) || [];
+        let addedCount = 0;
+
+        periods.forEach((subj, idx) => {
+          const cleanSubj = typeof subj === "string" ? subj.trim() : "";
+          if (cleanSubj) {
+            state.reminders.push({
+              id: `manual-${dKey}-${idx + 1}-${Date.now()}`,
+              title: `${dayLabel} · ${t("periodLabel")} ${idx + 1}: ${cleanSubj}`,
+              desc: t("manualScheduleSourceDesc"),
+              category: "study",
+              time: `0${7 + idx}:30`.slice(-5),
+              done: false,
+              isDefault: false
+            });
+            addedCount++;
+          }
+        });
+
+        if (!addedCount) {
+          alert(t("noManualPeriodsMsg").replace("{day}", dayLabel));
+          return;
+        }
+
+        saveState();
+        renderKPIs();
+        renderReminders();
+        alert(t("addedManualScheduleMsg").replace("{day}", dayLabel));
+        switchView("dashboard");
+        return;
+      }
+
+      if (e.target.closest("#btnSyncDayReminders")) {
+        const cls = state.schedule.cptClass || "11T2";
+        const dKey = state.schedule.activeDay || "2";
+        const dayLabel = (t("dayNames")[dKey] || dKey);
+        const periods = (TKB_DATA[cls] && TKB_DATA[cls][dKey]) || [];
+        periods.forEach((subj, idx) => {
+          if (subj && subj.trim()) {
+            state.reminders.push({
+              id: `tkb-${cls}-${dKey}-${idx + 1}-${Date.now()}`,
+              title: `${dayLabel} · ${t("periodLabel")} ${idx + 1}: ${subj.trim()}`,
+              desc: `${cls} (TKB 07/12/2026)`,
+              category: "study",
+              time: `0${7 + idx}:30`.slice(-5),
+              done: false,
+              isDefault: false
+            });
+          }
+        });
+        saveState();
+        renderKPIs();
+        renderReminders();
+        alert(t("addedScheduleMsg").replace("{day}", dayLabel).replace("{cls}", cls));
+        switchView("dashboard");
       }
     });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.classList && e.target.classList.contains("manual-period-input")) {
+        const idx = parseInt(e.target.getAttribute("data-manual-period"), 10);
+        const dKey = DAY_KEYS.includes(state.schedule.manualActiveDay) ? state.schedule.manualActiveDay : "2";
+        if (!Number.isNaN(idx) && idx >= 0 && idx < PERIOD_COUNT) {
+          state.schedule.manualGrid = normalizeManualGrid(state.schedule.manualGrid);
+          state.schedule.manualGrid[dKey][idx] = e.target.value;
+          saveState();
+        }
+      }
+    });
+
+    document.getElementById("hamburgerBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    document.getElementById("onbBirthYear").addEventListener("change", updateAgeHint);
+
+    document.getElementById("onboardingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById("onbName").value.trim();
+      if (!nameVal) return;
+
+      const activeRoleBtn = document.querySelector("#onbRoleGrid .role-btn.active");
+      const roleVal = activeRoleBtn ? activeRoleBtn.getAttribute("data-role") : "student";
+      const customRoleVal = document.getElementById("onbCustomRole").value.trim();
+      const birthYearVal = parseInt(document.getElementById("onbBirthYear").value, 10) || 2009;
+
+      state.profile = {
+        name: nameVal,
+        role: roleVal,
+        customRole: customRoleVal,
+        birthYear: birthYearVal
+      };
+      if (roleVal !== "student") {
+        state.schedule.isCptStudent = false;
+      }
+      state.onboarded = true;
+      saveState();
+
+      document.getElementById("onboardingModal").classList.remove("active");
+      renderAll();
+    });
+
+    document.getElementById("sleepHoursInput").addEventListener("input", (e) => {
+      document.getElementById("sleepHoursDisplay").textContent = e.target.value;
+    });
+
+    document.getElementById("checkinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sleepHours = parseFloat(document.getElementById("sleepHoursInput").value) || 7.5;
+      const activeMood = document.querySelector("#moodRow .mood-btn.active");
+      const energy = activeMood ? parseInt(activeMood.getAttribute("data-mood"), 10) : 3;
+      const note = document.getElementById("checkinNote").value.trim();
+
+      const now = new Date();
+      const label = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")} #${state.logs.length + 1}`;
+
+      state.logs.push({
+        dateLabel: label,
+        sleepHours,
+        energy,
+        note
+      });
+      if (state.logs.length > 7) {
+        state.logs = state.logs.slice(-7);
+      }
+
+      document.getElementById("checkinNote").value = "";
+      saveState();
+      renderKPIs();
+      renderAlerts();
+      if (activeView === "trends") {
+        renderTrendsChart();
+      }
+      alert(t("savedCheckinMsg"));
+    });
+
+    document.getElementById("cptClassSelect").addEventListener("change", (e) => {
+      state.schedule.cptClass = e.target.value;
+      saveState();
+      renderCptTimetable();
+    });
+
+    document.getElementById("btnSaveCustomSchedule").addEventListener("click", () => {
+      syncManualInputsToState();
+      saveState();
+      renderManualScheduleTable();
+      alert(t("savedScheduleMsg"));
+    });
+
+    document.getElementById("addReminderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleVal = document.getElementById("remTitle").value.trim();
+      if (!titleVal) return;
+
+      state.reminders.push({
+        id: `rem-${Date.now()}`,
+        title: titleVal,
+        desc: document.getElementById("remDesc").value.trim(),
+        category: document.getElementById("remCategory").value,
+        time: document.getElementById("remTime").value || "20:00",
+        done: false,
+        isDefault: false
+      });
+
+      document.getElementById("remTitle").value = "";
+      document.getElementById("remDesc").value = "";
+      saveState();
+      renderKPIs();
+      renderReminders();
+      switchView("dashboard");
+    });
+
+    // Boot
+    populateBirthYears();
+    populateCptClasses();
+    applyTranslations();
+    if (!state.onboarded) {
+      document.getElementById("onboardingModal").classList.add("active");
+    }
   </script>
 </body>
 </html>
