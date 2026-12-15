@@ -29,3 +29,5 @@ Busy students and households often struggle to keep consistent daily habits—su
 
 1. Clone or download the repository.
 2. Open `index.html` directly in a modern web browser (or deploy via GitHub Pages / Netlify / Vercel).
+
+Or open 'https://ndk10517-crypto.github.io/CareNote/' directly.
